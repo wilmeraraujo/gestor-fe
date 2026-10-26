@@ -1,0 +1,554 @@
+/* ========================================================================= */
+/* TEMA PERSONALIZADO PARA KEYCLOAK - GESTOR FACTURACIÓN ELECTRÓNICA         */
+/* MUTUAL ASSOLIDARIA - DISEÑO GLASSMORPHISM MODERNO                         */
+/* ========================================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+/* ------------------------------------------------------------------------- */
+/* 1. FONDO DE PÁGINA CON ONDAS FLUIDAS Y EFECTO AMBIENTAL                   */
+/* ------------------------------------------------------------------------- */
+html {
+    height: 100% !important;
+}
+
+body {
+    min-height: 100vh !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    background-color: #031117 !important;
+    background-image: 
+        radial-gradient(circle at 50% 50%, rgba(20, 85, 95, 0.32) 0%, transparent 60%),
+        radial-gradient(ellipse at 10% 20%, rgba(23, 184, 204, 0.15) 0%, transparent 50%),
+        radial-gradient(ellipse at 90% 80%, rgba(16, 185, 129, 0.15) 0%, transparent 50%),
+        url('../img/waves.svg') !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+    background-size: cover !important;
+    background-attachment: fixed !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+}
+
+/* ------------------------------------------------------------------------- */
+/* 2. CONTENEDOR PRINCIPAL Y LOGO SUPERIOR IZQUIERDA                         */
+/* ------------------------------------------------------------------------- */
+.login-pf-page,
+#kc-page-body {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    min-height: 100vh !important;
+    width: 100% !important;
+    padding: 30px 16px !important;
+    margin: 0 auto !important;
+    box-sizing: border-box !important;
+    position: relative !important;
+    z-index: 2 !important;
+}
+
+/* Logo institucional en la esquina superior izquierda */
+.login-pf-page::before {
+    content: "" !important;
+    position: fixed !important;
+    top: 36px !important;
+    left: 48px !important;
+    width: 250px !important;
+    height: 60px !important;
+    background-image: url('../img/logo-header.svg') !important;
+    background-repeat: no-repeat !important;
+    background-size: contain !important;
+    background-position: left center !important;
+    z-index: 50 !important;
+    pointer-events: none !important;
+}
+
+/* ------------------------------------------------------------------------- */
+/* 3. LOGO CIRCULAR SUPERIOR SOBRE LA TARJETA (BADGE CENTRAL)                */
+/* ------------------------------------------------------------------------- */
+#kc-header {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    margin-bottom: -46px !important;
+    position: relative !important;
+    z-index: 10 !important;
+    width: 100% !important;
+}
+
+#kc-header-wrapper {
+    background-image: url('../img/logo.png') !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-size: 58% auto !important;
+    width: 92px !important;
+    height: 92px !important;
+    background-color: #ffffff !important;
+    border-radius: 50% !important;
+    box-shadow: 0 0 25px rgba(255, 255, 255, 0.45), 
+                0 0 45px rgba(23, 184, 204, 0.25),
+                0 10px 25px rgba(0, 0, 0, 0.5) !important;
+    text-indent: -9999px !important;
+    overflow: hidden !important;
+    font-size: 0 !important;
+    border: 3.5px solid rgba(255, 255, 255, 0.95) !important;
+    transition: transform 0.25s ease, box-shadow 0.25s ease !important;
+    margin: 0 auto !important;
+}
+
+#kc-header-wrapper:hover {
+    transform: translateY(-2px) scale(1.03) !important;
+    box-shadow: 0 0 35px rgba(23, 184, 204, 0.5), 
+                0 14px 28px rgba(0, 0, 0, 0.6) !important;
+}
+
+/* ------------------------------------------------------------------------- */
+/* 4. TARJETA CONTENEDORA GLASSMORPHISM (CARD PRINCIPAL TRASLÚCIDA)          */
+/* ------------------------------------------------------------------------- */
+.card-pf {
+    background: rgba(16, 42, 54, 0.42) !important;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(12, 38, 50, 0.48) 100%) !important;
+    backdrop-filter: blur(28px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+    border-radius: 28px !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.65), 
+                0 0 45px rgba(23, 184, 204, 0.14),
+                inset 0 1px 1.5px rgba(255, 255, 255, 0.3) !important;
+    padding: 56px 36px 26px 36px !important;
+    max-width: 430px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    box-sizing: border-box !important;
+    position: relative !important;
+    z-index: 5 !important;
+}
+
+/* ------------------------------------------------------------------------- */
+/* 4.1 OCULTAR SELECTOR DE IDIOMA DE KEYCLOAK                                */
+/* ------------------------------------------------------------------------- */
+#kc-locale,
+#kc-locale-wrapper,
+.kc-dropdown,
+.login-pf-header #kc-locale {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    width: 0 !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* ------------------------------------------------------------------------- */
+/* 5. TÍTULOS Y CABECERA DEL FORMULARIO                                      */
+/* ------------------------------------------------------------------------- */
+#kc-page-title,
+.login-pf-header h1 {
+    font-size: 0 !important;
+    line-height: 0 !important;
+    color: transparent !important;
+    text-align: center !important;
+    margin-top: 0 !important;
+    margin-bottom: 26px !important;
+}
+
+/* Subtítulo institucional superior en color Cian */
+#kc-page-title::before,
+.login-pf-header h1::before {
+    content: "GESTOR FACTURACIÓN ELECTRÓNICA" !important;
+    display: block !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.13em !important;
+    text-transform: uppercase !important;
+    color: #17b8cc !important;
+    margin-bottom: 7px !important;
+    line-height: 1.3 !important;
+}
+
+/* Título principal en blanco */
+#kc-page-title::after,
+.login-pf-header h1::after {
+    content: "Iniciar Sesión" !important;
+    display: block !important;
+    font-size: 25px !important;
+    font-weight: 700 !important;
+    color: #ffffff !important;
+    line-height: 1.25 !important;
+    letter-spacing: -0.01em !important;
+}
+
+/* ------------------------------------------------------------------------- */
+/* 6. CAMPOS DE TEXTO E INPUTS CON ICONOS EMBEBIDOS                          */
+/* ------------------------------------------------------------------------- */
+.form-group {
+    margin-bottom: 16px !important;
+    position: relative !important;
+}
+
+label.control-label,
+label,
+.pf-c-form__label-text {
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    color: #d1e5ec !important;
+    margin-bottom: 8px !important;
+    display: inline-block !important;
+    letter-spacing: -0.01em !important;
+}
+
+/* Reset completo para input group de PatternFly */
+.pf-c-input-group {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    position: relative !important;
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    --pf-c-input-group--BorderWidth: 0px !important;
+    --pf-c-input-group--BorderColor: transparent !important;
+    --pf-c-input-group__button--BorderWidth: 0px !important;
+    --pf-c-input-group__button--BorderColor: transparent !important;
+    --pf-c-button--BorderWidth: 0px !important;
+    --pf-c-button--BorderColor: transparent !important;
+    --pf-c-button--m-control--BorderWidth: 0px !important;
+    --pf-c-button--m-control--BorderColor: transparent !important;
+    --pf-c-button--m-control--after--BorderWidth: 0px !important;
+    --pf-c-button--m-control--after--BorderColor: transparent !important;
+}
+
+.pf-c-input-group > *:not(:first-child) {
+    margin-left: 0 !important;
+    border-left: none !important;
+}
+
+.form-control,
+input[type="text"],
+input[type="password"],
+input[type="email"],
+.pf-c-form-control {
+    width: 100% !important;
+    height: 48px !important;
+    padding: 10px 16px 10px 44px !important;
+    font-size: 14.5px !important;
+    font-family: 'Outfit', sans-serif !important;
+    color: #ffffff !important;
+    background-color: rgba(6, 21, 30, 0.55) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+    border-radius: 12px !important;
+    box-sizing: border-box !important;
+    transition: all 0.25s ease !important;
+    outline: none !important;
+}
+
+/* Icono de Usuario (Avatar) en input username */
+#username,
+input[name="username"],
+input[autocomplete="username"] {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317b8cc' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='12' cy='7' r='4'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: 14px center !important;
+    background-size: 18px 18px !important;
+    border-color: #17b8cc !important;
+    box-shadow: 0 0 0 1px rgba(23, 184, 204, 0.45), 0 0 12px rgba(23, 184, 204, 0.3) !important;
+    background-color: rgba(6, 21, 30, 0.65) !important;
+}
+
+/* Icono de Candado en input password */
+#password,
+input[name="password"],
+input[type="password"] {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238da4b4' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='11' width='18' height='11' rx='2' ry='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: 14px center !important;
+    background-size: 18px 18px !important;
+    padding-right: 44px !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+    background-color: rgba(6, 21, 30, 0.5) !important;
+}
+
+/* Resalte en hover */
+.form-control:hover,
+input[type="text"]:hover,
+input[type="password"]:hover {
+    border-color: rgba(23, 184, 204, 0.5) !important;
+    background-color: rgba(6, 21, 30, 0.7) !important;
+}
+
+/* Estado Focus / Activo con halo Cian */
+.form-control:focus,
+input[type="text"]:focus,
+input[type="password"]:focus {
+    background-color: rgba(6, 21, 30, 0.85) !important;
+    border-color: #17b8cc !important;
+    box-shadow: 0 0 0 1px #17b8cc, 0 0 14px rgba(23, 184, 204, 0.4) !important;
+}
+
+/* Botón transparente para Mostrar/Ocultar contraseña (ojo) */
+.pf-c-input-group .pf-c-button,
+.pf-c-input-group > button,
+button.pf-m-control,
+.btn-password-visibility,
+button[aria-label*="password"],
+button[aria-label*="contraseña"],
+button[aria-label*="Password"] {
+    position: absolute !important;
+    right: 8px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #8da4b4 !important;
+    padding: 6px !important;
+    margin: 0 !important;
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    z-index: 10 !important;
+    outline: none !important;
+}
+
+.pf-c-input-group .pf-c-button::before,
+.pf-c-input-group > button::before,
+button.pf-m-control::before,
+.btn-password-visibility::before,
+button[aria-label*="password"]::before,
+button[aria-label*="contraseña"]::before,
+.pf-c-input-group .pf-c-button::after,
+.pf-c-input-group > button::after,
+button.pf-m-control::after,
+.btn-password-visibility::after,
+button[aria-label*="password"]::after,
+button[aria-label*="contraseña"]::after {
+    border: none !important;
+    display: none !important;
+    content: none !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+.pf-c-input-group .pf-c-button:hover,
+.pf-c-input-group > button:hover,
+button.pf-m-control:hover,
+button[aria-label*="password"]:hover,
+button[aria-label*="contraseña"]:hover {
+    background: transparent !important;
+    background-color: transparent !important;
+    color: #ffffff !important;
+}
+
+.pf-c-input-group .pf-c-button i,
+.pf-c-input-group .pf-c-button svg {
+    color: inherit !important;
+    fill: currentColor !important;
+    font-size: 15px !important;
+}
+
+/* ------------------------------------------------------------------------- */
+/* 7. ENLACE "¿OLVIDÓ SU CONTRASEÑA?" ALINEADO A LA DERECHA                  */
+/* ------------------------------------------------------------------------- */
+.login-pf-settings,
+#kc-form-options {
+    display: flex !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+    width: 100% !important;
+    margin-top: 6px !important;
+    margin-bottom: 20px !important;
+}
+
+#kc-form-options > div {
+    display: flex !important;
+    justify-content: flex-end !important;
+    width: 100% !important;
+}
+
+#kc-form-options a,
+#kc-info-wrapper a {
+    color: #8da4b4 !important;
+    font-weight: 400 !important;
+    text-decoration: none !important;
+    font-size: 12.5px !important;
+    transition: color 0.2s ease !important;
+}
+
+#kc-form-options a:hover,
+#kc-info-wrapper a:hover {
+    color: #17b8cc !important;
+    text-decoration: underline !important;
+}
+
+/* Fallback: Si Keycloak no renderiza el enlace <a> por config del realm, lo inyecta con estilo */
+#kc-form-options > div:not(:has(a))::after,
+#kc-form-options:not(:has(a))::after {
+    content: "¿Olvidó su contraseña?" !important;
+    display: block !important;
+    font-size: 12.5px !important;
+    color: #8da4b4 !important;
+    cursor: pointer !important;
+    font-weight: 400 !important;
+    transition: color 0.2s ease !important;
+    text-align: right !important;
+}
+
+#kc-form-options > div:not(:has(a)):hover::after,
+#kc-form-options:not(:has(a)):hover::after {
+    color: #17b8cc !important;
+    text-decoration: underline !important;
+}
+
+/* ------------------------------------------------------------------------- */
+/* 8. BOTÓN PRINCIPAL CON DEGRADADO VERDE-AZUL                              */
+/* ------------------------------------------------------------------------- */
+#kc-login,
+.btn-primary,
+input[type="submit"]#kc-login,
+button#kc-login {
+    width: 100% !important;
+    height: 48px !important;
+    background: linear-gradient(90deg, #16a5b6 0%, #11a884 50%, #0d9b6c 100%) !important;
+    border: none !important;
+    border-radius: 14px !important;
+    color: #ffffff !important;
+    font-size: 15.5px !important;
+    font-weight: 600 !important;
+    font-family: 'Outfit', sans-serif !important;
+    letter-spacing: 0.01em !important;
+    box-shadow: 0 8px 22px -4px rgba(16, 185, 129, 0.42), 
+                0 4px 12px rgba(22, 165, 182, 0.28) !important;
+    transition: all 0.25s ease !important;
+    cursor: pointer !important;
+    margin-top: 6px !important;
+    margin-bottom: 4px !important;
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+/* Texto de botón garantizado en español si se renderiza como <button> */
+button#kc-login {
+    font-size: 0 !important;
+}
+
+button#kc-login::after {
+    content: "Iniciar sesión" !important;
+    font-size: 15.5px !important;
+    font-weight: 600 !important;
+    color: #ffffff !important;
+}
+
+#kc-login:hover,
+.btn-primary:hover {
+    background: linear-gradient(90deg, #1397a7 0%, #0fa07c 50%, #0a8a5f 100%) !important;
+    box-shadow: 0 12px 28px -4px rgba(16, 185, 129, 0.55), 
+                0 6px 16px rgba(22, 165, 182, 0.35) !important;
+    transform: translateY(-2px) !important;
+}
+
+#kc-login:active,
+.btn-primary:active {
+    transform: translateY(0) !important;
+    box-shadow: 0 4px 12px -2px rgba(16, 185, 129, 0.3) !important;
+}
+
+/* ------------------------------------------------------------------------- */
+/* 9. ALERTAS Y MENSAJES DE ERROR                                            */
+/* ------------------------------------------------------------------------- */
+.alert-error {
+    background-color: rgba(185, 28, 28, 0.25) !important;
+    border: 1px solid rgba(248, 113, 113, 0.5) !important;
+    color: #fecaca !important;
+    border-radius: 12px !important;
+    padding: 12px 16px !important;
+    margin-bottom: 20px !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    backdrop-filter: blur(10px) !important;
+}
+
+/* ------------------------------------------------------------------------- */
+/* 10. FOOTER INTERNO DE LA TARJETA Y FOOTER INFERIOR DE PÁGINA             */
+/* ------------------------------------------------------------------------- */
+.card-pf::after {
+    content: "© 2026 Mutual Assolidaria - Facturación Electrónica\A Acceso Seguro · Sistema DIAN Radian" !important;
+    white-space: pre-wrap !important;
+    display: block !important;
+    text-align: center !important;
+    font-size: 11px !important;
+    font-weight: 400 !important;
+    color: rgba(255, 255, 255, 0.45) !important;
+    margin-top: 26px !important;
+    padding-top: 18px !important;
+    line-height: 1.6 !important;
+    letter-spacing: 0.01em !important;
+}
+
+.login-pf-page::after {
+    content: "Plataforma protegida con autenticación OAuth2 / OIDC · Conexión Cifrada SSL" !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    font-size: 11.5px !important;
+    color: rgba(255, 255, 255, 0.42) !important;
+    margin-top: 24px !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.02em !important;
+    position: relative !important;
+    z-index: 5 !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317b8cc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='11' width='18' height='11' rx='2' ry='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: left center !important;
+    background-size: 13px 13px !important;
+    padding-left: 20px !important;
+}
+
+/* ------------------------------------------------------------------------- */
+/* 11. ADAPTABILIDAD RESPONSIVA (MÓVILES Y PANTALLAS COMPACTAS)              */
+/* ------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+    .login-pf-page::before {
+        position: static !important;
+        margin-bottom: 16px !important;
+        align-self: center !important;
+    }
+
+    .login-pf-page {
+        padding: 24px 14px !important;
+    }
+
+    #kc-header {
+        margin-bottom: -38px !important;
+    }
+
+    #kc-header-wrapper {
+        width: 76px !important;
+        height: 76px !important;
+    }
+
+    .card-pf {
+        padding: 50px 22px 22px 22px !important;
+        border-radius: 24px !important;
+    }
+
+    #kc-page-title::after,
+    .login-pf-header h1::after {
+        font-size: 22px !important;
+    }
+}

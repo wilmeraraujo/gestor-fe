@@ -136,6 +136,7 @@ def transfer_file_sftp(client, local_file, remote_file):
         sftp.put(local_file, remote_file, callback=callback)
 
     sftp.close()
+    return True
 
 # -------------------------------------------------------------------------
 # CONSTRUCCIÓN DE IMAGEN DOCKER Y ARCHIVO TAR
@@ -377,6 +378,52 @@ def deploy_frontend_flow():
     return True
 
 # -------------------------------------------------------------------------
+# -------------------------------------------------------------------------
+# DESPLIEGUE DEL TEMA PERSONALIZADO DE KEYCLOAK EN VM3
+# -------------------------------------------------------------------------
+def deploy_keycloak_theme_vm3():
+    console.print(Panel.fit(
+        f"[bold cyan]DESPLIEGUE DE TEMA KEYCLOAK EN VM3 ({VM_FRONTEND['host']})[/bold cyan]",
+        border_style="cyan"
+    ))
+    local_tar = os.path.join(BASE_DIR, "keycloak-themes", "gestor-fe-theme.tar")
+    if not os.path.exists(local_tar):
+        local_tar = os.path.join(BASE_DIR, "gestor-fe", "keycloak-themes", "gestor-fe-theme.tar")
+
+    if not os.path.exists(local_tar):
+        console.print(f"[bold red]❌ Archivo {local_tar} no encontrado.[/bold red]")
+        return False
+
+    client, pwd = get_ssh_client(VM_FRONTEND)
+    if not client:
+        return False
+
+    remote_themes_dir = "/opt/keycloak/themes"
+    remote_tar = f"{remote_themes_dir}/gestor-fe-theme.tar"
+
+    run_remote_command(client, f"mkdir -p {remote_themes_dir}")
+    console.print("[bold yellow]📦 Transfiriendo tema personalizado (gestor-fe-theme.tar) a VM3...[/bold yellow]")
+    if not transfer_file_sftp(client, local_tar, remote_tar):
+        client.close()
+        return False
+
+    console.print("[bold yellow]⚙️ Descomprimiendo y actualizando contenedor keycloak_app...[/bold yellow]")
+    cmds = [
+        f"cd {remote_themes_dir} && tar -xf gestor-fe-theme.tar",
+        f"docker cp {remote_themes_dir}/gestor-fe-theme keycloak_app:/opt/keycloak/themes/",
+        "docker restart keycloak_app"
+    ]
+    for c in cmds:
+        out, err = run_remote_command(client, c)
+        if err and "error" in err.lower():
+            console.print(f"[yellow]⚠️ Advertencia ({c}): {err.strip()}[/yellow]")
+
+    console.print("[bold green]✔ Tema de Keycloak desplegado y contenedor keycloak_app reiniciado exitosamente.[/bold green]")
+    console.print("   • URL Login: https://auth.assolidaria.org.co")
+    client.close()
+    return True
+
+# -------------------------------------------------------------------------
 # MENÚ INTERACTIVO
 # -------------------------------------------------------------------------
 def main():
@@ -394,33 +441,36 @@ def main():
                 choices=[
                     "1. 🚀 Desplegar Frontend Angular en VM3 (Construir, Transferir, Iniciar)",
                     "2. 🔐 Sincronizar / Importar Realm en Keycloak (10.3.26.4:8080)",
-                    "3. 📊 Ver estado de contenedores en VM3",
-                    "4. 📜 Ver logs del Frontend (gestor-fe-frontend)",
-                    "5. 📜 Ver logs de Keycloak (keycloak_app)",
-                    "6. 🔍 Probar conectividad HTTP (Health Check)",
-                    "7. 🔄 Reiniciar contenedor Frontend",
-                    "8. ❌ Salir"
+                    "3. 🎨 Desplegar / Actualizar Tema de Keycloak en VM3 (gestor-fe-theme)",
+                    "4. 📊 Ver estado de contenedores en VM3",
+                    "5. 📜 Ver logs del Frontend (gestor-fe-frontend)",
+                    "6. 📜 Ver logs de Keycloak (keycloak_app)",
+                    "7. 🔍 Probar conectividad HTTP (Health Check)",
+                    "8. 🔄 Reiniciar contenedor Frontend",
+                    "9. ❌ Salir"
                 ]
             ).ask()
         except KeyboardInterrupt:
             break
 
-        if not choice or "8. ❌ Salir" in choice:
+        if not choice or "9. ❌ Salir" in choice:
             console.print("[dim]Operación cancelada. ¡Hasta luego![/dim]")
             break
         elif "1. 🚀 Desplegar Frontend" in choice:
             deploy_frontend_flow()
         elif "2. 🔐 Sincronizar / Importar Realm" in choice:
             sync_keycloak_realm()
-        elif "3. 📊 Ver estado de contenedores" in choice:
+        elif "3. 🎨 Desplegar / Actualizar Tema" in choice:
+            deploy_keycloak_theme_vm3()
+        elif "4. 📊 Ver estado de contenedores" in choice:
             show_vm3_status()
-        elif "4. 📜 Ver logs del Frontend" in choice:
+        elif "5. 📜 Ver logs del Frontend" in choice:
             view_logs("gestor-fe-frontend")
-        elif "5. 📜 Ver logs de Keycloak" in choice:
+        elif "6. 📜 Ver logs de Keycloak" in choice:
             view_logs("keycloak_app")
-        elif "6. 🔍 Probar conectividad HTTP" in choice:
+        elif "7. 🔍 Probar conectividad HTTP" in choice:
             test_http_endpoint()
-        elif "7. 🔄 Reiniciar contenedor Frontend" in choice:
+        elif "8. 🔄 Reiniciar contenedor Frontend" in choice:
             client, _ = get_ssh_client(VM_FRONTEND)
             if client:
                 run_remote_command(client, "docker restart gestor-fe-frontend")
