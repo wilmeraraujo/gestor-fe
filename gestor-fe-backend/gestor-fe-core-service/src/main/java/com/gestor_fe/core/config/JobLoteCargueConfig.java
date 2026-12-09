@@ -98,6 +98,7 @@ public class JobLoteCargueConfig {
             @Value("#{jobParameters['usuario']}") String usuario,
             @Value("#{jobParameters['esAdmin']}") String esAdminStr,
             @Value("#{jobParameters['codigoMovimiento']}") String codigoMovimiento,
+            @Value("#{jobParameters['origen']}") String origen,
             FacturaService facturaService,
             ErrorCargueService errorCargueService,
             DocumentoRepository documentoRepository,
@@ -106,7 +107,7 @@ public class JobLoteCargueConfig {
                 || "admin".equalsIgnoreCase(usuario) 
                 || "gestor-fe-admin".equalsIgnoreCase(usuario)
                 || "gestor-fe-cargue".equalsIgnoreCase(usuario);
-        return new FacturaZipProcessor(identificadorCargue, usuario, esAdmin, codigoMovimiento, facturaService, errorCargueService, documentoRepository, adminFeignClient);
+        return new FacturaZipProcessor(identificadorCargue, usuario, esAdmin, codigoMovimiento, origen, facturaService, errorCargueService, documentoRepository, adminFeignClient);
     }
 
     @Bean

@@ -119,6 +119,7 @@ public class FacturaCargueController {
             cargue.setNombreArchivo(originalFileName);
             cargue.setUsuario(usuario);
             cargue.setCodigoMovimiento(movFinal);
+            cargue.setOrigen("APLICACION");
             cargue.setCreatedAt(LocalDateTime.now());
             cargue.setExiteError(false);
             cargue.setNumeroRegistro(0);

@@ -210,6 +210,9 @@ public class Factura {
     @Column(name = "codigo_movimiento", length = 50)
     private String codigoMovimiento;
 
+    @Column(name = "origen", length = 30)
+    private String origen = "APLICACION";
+
     @Column(name = "numero_causacion", length = 50)
     private String numeroCausacion;
 

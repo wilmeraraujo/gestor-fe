@@ -13,6 +13,31 @@
         *ngIf="campo.type === 'text'"
         type="text"
         class="form-control rounded-4"
+        [placeholder]="campo.placeholder || ''"
+        [formControlName]="campo.name" />
+
+      <!-- PASSWORD -->
+      <div *ngIf="campo.type === 'password'" class="input-group">
+        <input
+          [type]="verPassword[campo.name] ? 'text' : 'password'"
+          class="form-control rounded-start-4"
+          [placeholder]="campo.placeholder || ''"
+          [formControlName]="campo.name" />
+        <button
+          type="button"
+          class="btn btn-outline-secondary rounded-end-4"
+          (click)="verPassword[campo.name] = !verPassword[campo.name]">
+          <mat-icon style="font-size: 18px; width: 18px; height: 18px;">
+            {{ verPassword[campo.name] ? 'visibility_off' : 'visibility' }}
+          </mat-icon>
+        </button>
+      </div>
+
+      <!-- DATE -->
+      <input
+        *ngIf="campo.type === 'date'"
+        type="date"
+        class="form-control rounded-4"
         [formControlName]="campo.name" />
 
       <!-- EMAIL -->
@@ -125,6 +150,9 @@
       </div>
 
       <!-- VALIDACIÓN -->
+      <small class="text-muted d-block mt-1" *ngIf="campo.hint && campo.type !== 'file'">
+        {{ campo.hint }}
+      </small>
       <small
         class="text-danger mt-1 d-block"
         *ngIf="form.get(campo.name)?.invalid && form.get(campo.name)?.touched">

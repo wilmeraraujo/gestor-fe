@@ -29,11 +29,21 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
   stroke: #ffffff !important;
 }
 
-/* 🪟 REDONDEO ELEGANTE GLOBAL PARA MODAL DE FICHA */
+/* 🪟 REDONDEO ELEGANTE GLOBAL PARA MODALES */
 .custom-ficha-dialog .mat-mdc-dialog-surface,
-.mat-mdc-dialog-surface:has(.ficha-modal-container) {
-  border-radius: 22px !important;
+.mat-mdc-dialog-surface:has(.ficha-modal-container),
+.mat-mdc-dialog-surface:has(.historial-modal-container) {
+  border-radius: 26px !important;
   overflow: hidden !important;
+}
+
+/* 🔝 ASEGURAR QUE MODALES Y SELECTORES DE ANGULAR MATERIAL QUEDEN POR ENCIMA DEL SIDENAV (1001/1050) Y HEADER (1000) */
+.cdk-overlay-container {
+  z-index: 1100 !important;
+}
+
+.swal2-container {
+  z-index: 2000 !important;
 }
 
 /* 🏷️ CARD SEPARADA SUPERIOR EXCLUSIVA PARA EL TÍTULO DEL SUBMÓDULO (ENCIMA DE TABS) */

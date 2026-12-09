@@ -70,6 +70,9 @@ export class DataTableComponent implements OnInit, AfterViewInit, OnChanges, OnD
   @Input() iconoCargueInterno: string = 'cloud_upload';
   @Input() mostrarFichaFactura: boolean = false;
   @Input() tooltipFichaFactura: string = 'Ver Ficha y Detalle de Ítems';
+  @Input() mostrarProbarConexion: boolean = false;
+  @Input() mostrarSincronizar: boolean = false;
+  @Input() mostrarHistorialCorreo: boolean = false;
 
   @Output() filtrosChange = new EventEmitter<{ [key: string]: string }>();
   @Output() verHistorial = new EventEmitter<any>();
@@ -90,6 +93,9 @@ export class DataTableComponent implements OnInit, AfterViewInit, OnChanges, OnD
   @Output() eliminarMasivo = new EventEmitter<any[]>();
   @Output() refrescar = new EventEmitter<void>();
   @Output() descargarExcel = new EventEmitter<void>();
+  @Output() probarConexion = new EventEmitter<any>();
+  @Output() sincronizar = new EventEmitter<any>();
+  @Output() verHistorialCorreo = new EventEmitter<any>();
 
   refrescando = false;
 
@@ -346,11 +352,13 @@ export class DataTableComponent implements OnInit, AfterViewInit, OnChanges, OnD
       case 'RECHAZADO':
       case 'FACTURA NO CONFORME':
       case 'CON ERRORES':
+      case 'ERROR':
         return 'badge-estado badge-rojo';
 
       case 'RADICADO':
       case 'REGISTRADO':
       case 'PENDIENTE':
+      case 'OMITIDO':
         return 'badge-estado badge-gris';
 
       case 'EN GESTIÓN':
@@ -366,6 +374,7 @@ export class DataTableComponent implements OnInit, AfterViewInit, OnChanges, OnD
       case 'CARGADO':
       case 'CARGUE FINALIZADO':
       case 'IMPUESTOS VERIFICADOS':
+      case 'PROCESADO':
         return 'badge-estado badge-verde';
 
       default:
@@ -378,10 +387,10 @@ export class DataTableComponent implements OnInit, AfterViewInit, OnChanges, OnD
 
     const estadoUpper = String(valorEstado).trim().toUpperCase();
 
-    if (estadoUpper === 'CARGADO' || estadoUpper === 'CARGUE FINALIZADO') {
+    if (estadoUpper === 'CARGADO' || estadoUpper === 'CARGUE FINALIZADO' || estadoUpper === 'PROCESADO') {
       return 'check';
     }
-    if (estadoUpper === 'CON ERRORES' || estadoUpper === 'RECHAZADO' || estadoUpper === 'ANULADO') {
+    if (estadoUpper === 'CON ERRORES' || estadoUpper === 'RECHAZADO' || estadoUpper === 'ANULADO' || estadoUpper === 'ERROR') {
       return 'close';
     }
     if (estadoUpper === 'PROCESANDO') {

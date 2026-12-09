@@ -44,6 +44,7 @@ export class CargueComponent extends CommonListarComponent<Cargue, CargueService
     { field: 'id', header: 'ID', filtrable: false },
     { field: 'nombreArchivo', header: 'Nombre del Archivo', filtrable: true },
     { field: 'movimientoNombre', header: 'Tipo Movimiento', filtrable: true },
+    { field: 'origenNombre', header: 'Origen', filtrable: true },
     { field: 'numeroRegistro', header: 'Facturas Procesadas', filtrable: true },
     { field: 'estadoNombre', header: 'Estado', filtrable: true },
     { field: 'usuario', header: 'Usuario', filtrable: true },
@@ -133,11 +134,13 @@ export class CargueComponent extends CommonListarComponent<Cargue, CargueService
 
       const movKey = c.codigoMovimiento;
       const movLabel = movKey ? (this.mapaMovimientos[movKey as any] || `Movimiento ${movKey}`) : 'Sin especificar';
+      const origenLabel = c.origen === 'CORREO' ? 'CORREO' : 'APLICACIÓN';
 
       return {
         ...c,
         estadoNombre: estadoTxt,
-        movimientoNombre: movLabel
+        movimientoNombre: movLabel,
+        origenNombre: origenLabel
       };
     });
   }

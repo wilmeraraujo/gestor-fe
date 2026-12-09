@@ -4,9 +4,13 @@ import java.util.List;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import com.gestor_fe.core.dto.ConfiguracionFaseExtensionDto;
 import com.gestor_fe.core.dto.ConfiguracionSistemaDto;
+import com.gestor_fe.core.dto.CuentaCorreoInternaDto;
+import com.gestor_fe.core.dto.EstadoSincronizacionDto;
 import com.gestor_fe.core.dto.ExtensionDto;
 import com.gestor_fe.core.dto.TipoDto;
 
@@ -28,4 +32,13 @@ public interface AdminFeignClient {
     
     @GetMapping("/api/v1/admin/configuracion-sistema/codigo/{codigo}")
     ConfiguracionSistemaDto obtenerConfiguracionPorCodigo(@PathVariable("codigo") String codigo);
+
+    @GetMapping("/api/v1/admin/cuenta-correo/internas")
+    List<CuentaCorreoInternaDto> listarCuentasCorreoActivas();
+
+    @GetMapping("/api/v1/admin/cuenta-correo/internas/{id}")
+    CuentaCorreoInternaDto obtenerCuentaCorreoInterna(@PathVariable("id") Long id);
+
+    @PutMapping("/api/v1/admin/cuenta-correo/{id}/estado-sincronizacion")
+    void actualizarEstadoSincronizacion(@PathVariable("id") Long id, @RequestBody EstadoSincronizacionDto dto);
 }

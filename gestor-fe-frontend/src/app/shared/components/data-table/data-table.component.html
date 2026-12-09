@@ -94,7 +94,7 @@
           <th mat-header-cell *matHeaderCellDef [class.col-id-cell]="col.field === 'id'">
             {{ col.header }}
           </th>
-          <td mat-cell *matCellDef="let row" class="text-nowrap" [class.col-id-cell]="col.field === 'id'">
+          <td mat-cell *matCellDef="let row" [class.text-nowrap]="!col.wrap" [class.text-wrap-cell]="col.wrap" [class.col-id-cell]="col.field === 'id'">
 
             <!-- 🏷️ BADGES DE ESTADO (ACTIVO/INACTIVO BASADO EN DELETEDAT O PROCESAMIENTO) -->
             <ng-container
@@ -112,9 +112,9 @@
                   <span class="badge-dot"></span>
                   <mat-icon class="icono-badge-estado" *ngIf="row[col.field] === 'PROCESANDO'">sync</mat-icon>
                   <mat-icon class="icono-badge-estado"
-                    *ngIf="row[col.field] === 'CARGADO' || row[col.field] === 'CARGUE FINALIZADO'">check</mat-icon>
+                    *ngIf="row[col.field] === 'CARGADO' || row[col.field] === 'CARGUE FINALIZADO' || row[col.field] === 'PROCESADO'">check</mat-icon>
                   <mat-icon class="icono-badge-estado"
-                    *ngIf="row[col.field] === 'CON ERRORES' || row[col.field] === 'RECHAZADO'">close</mat-icon>
+                    *ngIf="row[col.field] === 'CON ERRORES' || row[col.field] === 'RECHAZADO' || row[col.field] === 'ERROR'">close</mat-icon>
                   <span>{{ row[col.field] }}</span>
                 </span>
               </ng-container>
@@ -195,6 +195,24 @@
               <button *ngIf="mostrarHistorial" mat-icon-button class="btn-action btn-action-history"
                 (click)="verHistorial.emit(row)" matTooltip="Ver Trazabilidad / Historial de Gestiones">
                 <mat-icon>history</mat-icon>
+              </button>
+
+              <!-- 🔌 PROBAR CONEXIÓN BUZÓN -->
+              <button *ngIf="mostrarProbarConexion" mat-icon-button class="btn-action btn-action-view"
+                (click)="probarConexion.emit(row)" matTooltip="Probar conexión IMAPS / SMTP">
+                <mat-icon>wifi_tethering</mat-icon>
+              </button>
+
+              <!-- 🔄 SINCRONIZAR / REPROCESAR BUZÓN -->
+              <button *ngIf="mostrarSincronizar" mat-icon-button class="btn-action btn-action-download"
+                (click)="sincronizar.emit(row)" matTooltip="Sincronizar / Reprocesar correos por fecha">
+                <mat-icon>sync</mat-icon>
+              </button>
+
+              <!-- 📧 HISTORIAL DE CORREOS PROCESADOS -->
+              <button *ngIf="mostrarHistorialCorreo" mat-icon-button class="btn-action btn-action-history"
+                (click)="verHistorialCorreo.emit(row)" matTooltip="Ver historial de correos procesados">
+                <mat-icon>mark_email_read</mat-icon>
               </button>
 
               <!-- 🔘 ACTIVAR / INACTIVAR DINÁMICO (VERDE ACTIVO / ROJO INACTIVO) -->

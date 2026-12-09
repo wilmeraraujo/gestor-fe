@@ -8,6 +8,7 @@ import { TipoComponent } from './components/admin/tipo/tipo.component';
 import { ClasificacionComponent } from './components/admin/clasificacion/clasificacion.component';
 import { ExtensionComponent } from './components/admin/extension/extension.component';
 import { CentroCostoComponent } from './components/admin/centro-costo/centro-costo.component';
+import { CuentaCorreoComponent } from './components/admin/cuenta-correo/cuenta-correo.component';
 import { ConceptoComponent } from './components/admin/concepto/concepto.component';
 import { FaseComponent } from './components/admin/fase/fase.component';
 import { GestionInicialComponent } from './components/gestion-inicial/gestion-inicial.component';
@@ -81,6 +82,10 @@ export const routes: Routes = [
           {
             path: 'centro-costo',
             component: CentroCostoComponent
+          },
+          {
+            path: 'cuenta-correo',
+            component: CuentaCorreoComponent
           },
           {
             path: 'concepto',

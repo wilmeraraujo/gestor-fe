@@ -3,6 +3,7 @@ package com.gestor_fe.core.service;
 import java.io.File;
 import java.util.List;
 
+import org.springframework.batch.core.JobExecution;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -15,6 +16,8 @@ public interface CargueService {
     void runBatchJobAsynchronously(File fileToImport, Cargue cargue);
 
     void runBatchJobAsynchronously(File fileToImport, Cargue cargue, boolean esAdmin);
+
+    JobExecution runBatchJobSynchronously(File fileToImport, Cargue cargue, boolean esAdmin) throws Exception;
 
     Page<Cargue> findByDeletedAtIsNull(Pageable pageable);
 

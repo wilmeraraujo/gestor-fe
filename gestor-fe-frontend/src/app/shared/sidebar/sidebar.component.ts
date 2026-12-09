@@ -145,6 +145,7 @@ export class SidebarComponent implements OnInit {
         { name: "Tipo", icon: "category", route: "/dashboard/admin/tipo", visible: true },
         { name: "Extensión", icon: "extension", route: "/dashboard/admin/extension", visible: true },
         { name: "Centro de costo", icon: "account_balance", route: "/dashboard/admin/centro-costo", visible: true },
+        { name: "Buzones de correo", icon: "mail", route: "/dashboard/admin/cuenta-correo", visible: true },
         { name: "Concepto", icon: "receipt", route: "/dashboard/admin/concepto", visible: true },
         { name: "Prestador", icon: "domain", route: "/dashboard/admin/prestador", visible: true },
         { name: "Clasificación", icon: "class", route: "/dashboard/admin/clasificacion", visible: true },

@@ -209,8 +209,13 @@
 }
 
 @keyframes spinRefresh {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 /* 📊 Botón Descargar Excel (Verde Excel Elegante) */
@@ -402,8 +407,13 @@
 }
 
 @keyframes spinFilterSpinner {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 /* La silueta dibujada no debe interceptar eventos de clic para no bloquear la colocación del cursor */
@@ -538,8 +548,8 @@
 
 ::ng-deep .mat-mdc-checkbox.mat-mdc-checkbox-checked .mdc-checkbox__background,
 ::ng-deep .mat-mdc-checkbox.mat-mdc-checkbox-indeterminate .mdc-checkbox__background,
-::ng-deep .mat-mdc-checkbox .mdc-checkbox__native-control:enabled:checked ~ .mdc-checkbox__background,
-::ng-deep .mat-mdc-checkbox .mdc-checkbox__native-control:enabled:indeterminate ~ .mdc-checkbox__background {
+::ng-deep .mat-mdc-checkbox .mdc-checkbox__native-control:enabled:checked~.mdc-checkbox__background,
+::ng-deep .mat-mdc-checkbox .mdc-checkbox__native-control:enabled:indeterminate~.mdc-checkbox__background {
   background-color: #056839 !important;
   border-color: #056839 !important;
 }
@@ -586,6 +596,7 @@
   color: #991b1b !important;
   border: 1px solid #fecaca !important;
 }
+
 .badge-rojo .badge-dot {
   background-color: #ef4444;
 }
@@ -596,6 +607,7 @@
   color: #475569 !important;
   border: 1px solid #e2e8f0 !important;
 }
+
 .badge-gris .badge-dot {
   background-color: #94a3b8;
 }
@@ -606,6 +618,7 @@
   color: #0369a1 !important;
   border: 1px solid #bae6fd !important;
 }
+
 .badge-azul .badge-dot {
   background-color: #0284c7;
 }
@@ -616,6 +629,7 @@
   color: #15803d !important;
   border: 1px solid #bbf7d0 !important;
 }
+
 .badge-verde .badge-dot {
   background-color: #22c55e;
 }
@@ -626,6 +640,7 @@
   color: #64748b !important;
   border: 1px solid #cbd5e1 !important;
 }
+
 .badge-default .badge-dot {
   background-color: #94a3b8;
 }
@@ -681,6 +696,7 @@
   background-color: #e0f2fe !important;
   color: #0284c7 !important;
 }
+
 .btn-action-edit:hover {
   background-color: #0284c7 !important;
   color: #ffffff !important;
@@ -693,6 +709,7 @@
   background-color: #e0e7ff !important;
   color: #4f46e5 !important;
 }
+
 .btn-action-view:hover {
   background-color: #4f46e5 !important;
   color: #ffffff !important;
@@ -705,6 +722,7 @@
   background-color: #fef2f2 !important;
   color: #ef4444 !important;
 }
+
 .btn-action-error:hover {
   background-color: #ef4444 !important;
   color: #ffffff !important;
@@ -717,12 +735,14 @@
   background-color: #dcfce7 !important;
   color: #16a34a !important;
 }
+
 .btn-action-invoice:hover:not(:disabled):not(.btn-action-disabled) {
   background-color: #16a34a !important;
   color: #ffffff !important;
   transform: translateY(-2px) scale(1.05) !important;
   box-shadow: 0 4px 10px rgba(22, 163, 74, 0.3) !important;
 }
+
 .btn-action-invoice:disabled,
 .btn-action-invoice.btn-action-disabled {
   background-color: #e2e8f0 !important;
@@ -740,6 +760,7 @@
   background-color: #dcfce7 !important;
   color: #056839 !important;
 }
+
 .btn-action-download:hover {
   background-color: #056839 !important;
   color: #ffffff !important;
@@ -752,6 +773,7 @@
   background-color: #e0f7fa !important;
   color: #00838f !important;
 }
+
 .btn-action-ficha:hover {
   background-color: #1DA6BA !important;
   color: #ffffff !important;
@@ -764,6 +786,7 @@
   background-color: #f3e8ff !important;
   color: #9333ea !important;
 }
+
 .btn-action-concepto:hover {
   background-color: #9333ea !important;
   color: #ffffff !important;
@@ -776,6 +799,7 @@
   background-color: #ccfbf1 !important;
   color: #0d9488 !important;
 }
+
 .btn-action-history:hover {
   background-color: #0d9488 !important;
   color: #ffffff !important;
@@ -788,6 +812,7 @@
   background-color: #dcfce7 !important;
   color: #16a34a !important;
 }
+
 .btn-action-active:hover {
   background-color: #16a34a !important;
   color: #ffffff !important;
@@ -800,6 +825,7 @@
   background-color: #fee2e2 !important;
   color: #dc2626 !important;
 }
+
 .btn-action-inactive:hover {
   background-color: #dc2626 !important;
   color: #ffffff !important;
@@ -812,6 +838,7 @@
   background-color: #fee2e2 !important;
   color: #dc2626 !important;
 }
+
 .btn-action-delete:hover {
   background-color: #dc2626 !important;
   color: #ffffff !important;
@@ -1006,4 +1033,11 @@
     align-self: center;
   }
 }
-
+
+.text-wrap-cell {
+  white-space: normal !important;
+  min-width: 220px;
+  max-width: 420px;
+  line-height: 1.35;
+  word-break: break-word;
+}

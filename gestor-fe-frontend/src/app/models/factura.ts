@@ -73,6 +73,7 @@ export interface Factura {
   codigoCausalDevolucion?: string;
   codigoTipoRegistroContable?: string; // 👈 Mapeado como código (FC, GV, ORC, NI, TB)
   codigoMovimiento?: string | null;
+  origen?: string;
   numeroCausacion?: string;
   codigoConcepto?: string;
   

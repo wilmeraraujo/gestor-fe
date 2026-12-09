@@ -23,6 +23,7 @@ export class CommonFormComponent implements OnInit {
   archivosSubidos: { [key: string]: File } = {};
   dropdownAbierto: { [key: string]: boolean } = {};
   filtrosSelect: { [key: string]: string } = {};
+  verPassword: { [key: string]: boolean } = {};
 
   constructor(
     private fb: FormBuilder,
@@ -47,7 +48,9 @@ export class CommonFormComponent implements OnInit {
       if (campo.type === 'email') validators.push(Validators.email);
 
       group[campo.name] = [
-        this.data[campo.name] || '',
+        this.data[campo.name] !== undefined && this.data[campo.name] !== null
+          ? this.data[campo.name]
+          : (campo.defaultValue !== undefined ? campo.defaultValue : ''),
         validators
       ];
     });
@@ -146,6 +149,9 @@ export class CommonFormComponent implements OnInit {
     if (formValues.extensionId) formValues.extensionId = Number(formValues.extensionId);
     if (formValues.tamanoMaximoMb) formValues.tamanoMaximoMb = Number(formValues.tamanoMaximoMb);
     if (formValues.identificadorCargue) formValues.identificadorCargue = Number(formValues.identificadorCargue);
+    if (formValues.puertoImap) formValues.puertoImap = Number(formValues.puertoImap);
+    if (formValues.puertoSmtp) formValues.puertoSmtp = Number(formValues.puertoSmtp);
+    if (formValues.frecuenciaMinutos) formValues.frecuenciaMinutos = Number(formValues.frecuenciaMinutos);
 
     const usuarioActivo = this.loginService.getUserName();
 

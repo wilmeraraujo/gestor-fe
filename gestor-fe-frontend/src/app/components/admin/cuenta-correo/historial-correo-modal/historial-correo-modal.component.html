@@ -1,0 +1,46 @@
+<div class="historial-modal-container">
+
+  <div class="modal-header d-flex align-items-center justify-content-between">
+    <div class="d-flex align-items-center gap-3">
+      <div class="header-icon-badge">
+        <mat-icon>mark_email_read</mat-icon>
+      </div>
+      <div>
+        <h2 class="modal-title mb-0">Historial de correos procesados</h2>
+        <div class="modal-subtitle">
+          {{ data.cuenta.correo }} &middot; NIT: {{ data.cuenta.nit }}
+        </div>
+      </div>
+    </div>
+
+    <button mat-icon-button class="btn-close-modal" (click)="cerrar()" aria-label="Cerrar">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="modal-body-custom">
+    <app-data-table
+      titulo="Registros de lectura automática y manual"
+      [columnas]="columnas"
+      [datos]="datos"
+      [totalRegistros]="totalRegistros"
+      [totalPorPagina]="totalPorPagina"
+      [pageSizeOptions]="pageSizeOptions"
+      [mostrarAgregar]="false"
+      [mostrarAcciones]="false"
+      [mostrarEditar]="false"
+      [mostrarEliminar]="false"
+      [mostrarRefrescar]="true"
+      (paginar)="paginar($event)"
+      (filtrosChange)="onFiltrosChange($event)"
+      (refrescar)="cargarHistorial()">
+    </app-data-table>
+  </div>
+
+  <div class="modal-footer-custom d-flex justify-content-end">
+    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" (click)="cerrar()">
+      Cerrar
+    </button>
+  </div>
+
+</div>

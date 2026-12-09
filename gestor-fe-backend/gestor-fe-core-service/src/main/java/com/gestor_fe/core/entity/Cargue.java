@@ -51,6 +51,18 @@ public class Cargue {
     @Column(name = "codigo_movimiento", length = 50)
     private String codigoMovimiento;
 
+    @Column(name = "origen", length = 30)
+    private String origen = "APLICACION";
+
+    @Column(name = "cuenta_correo_id")
+    private Long cuentaCorreoId;
+
+    @Column(name = "remitente_correo", length = 200)
+    private String remitenteCorreo;
+
+    @Column(name = "asunto_correo", length = 500)
+    private String asuntoCorreo;
+
     @Column(name = "created_at")  
     private LocalDateTime createdAt;
     

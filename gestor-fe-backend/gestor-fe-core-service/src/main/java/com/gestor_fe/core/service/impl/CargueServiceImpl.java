@@ -7,6 +7,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.batch.core.Job;
+import org.springframework.batch.core.JobExecution;
 import org.springframework.batch.core.JobParameters;
 import org.springframework.batch.core.JobParametersBuilder;
 import org.springframework.batch.core.launch.JobLauncher;
@@ -64,24 +65,37 @@ public class CargueServiceImpl implements CargueService {
     public void runBatchJobAsynchronously(File fileToImport, Cargue cargue, boolean esAdmin) {
         try {
             LOGGER.info("=== 🚀 Hilo secundario arrancando Job de Spring Batch de forma asíncrona (esAdmin={}) ===", esAdmin);
-
-            JobParametersBuilder jobParametersBuilder = new JobParametersBuilder()
-                    .addString("fullPathFileName", fileToImport.getAbsolutePath())
-                    .addLong("identificadorCargue", cargue.getId())
-                    .addString("nombreArchivo", cargue.getNombreArchivo())
-                    .addString("usuario", cargue.getUsuario())
-                    .addString("esAdmin", esAdmin ? "true" : "false")
-                    .addLong("timestamp", System.currentTimeMillis());
-
-            if (cargue.getCodigoMovimiento() != null && !cargue.getCodigoMovimiento().isBlank()) {
-                jobParametersBuilder.addString("codigoMovimiento", cargue.getCodigoMovimiento());
-            }
-
-            jobLauncher.run(procesarLoteFacturasJob, jobParametersBuilder.toJobParameters());
-
+            jobLauncher.run(procesarLoteFacturasJob, buildJobParameters(fileToImport, cargue, esAdmin));
         } catch (Exception e) {
             LOGGER.error("❌ Error crítico ejecutando el Job Asíncrono de Facturas: ", e);
         }
+    }
+
+    @Override
+    public JobExecution runBatchJobSynchronously(File fileToImport, Cargue cargue, boolean esAdmin) throws Exception {
+        LOGGER.info("=== 📩 Ejecutando Job de Spring Batch de forma síncrona (esAdmin={}, origen={}) ===", esAdmin, cargue.getOrigen());
+        return jobLauncher.run(procesarLoteFacturasJob, buildJobParameters(fileToImport, cargue, esAdmin));
+    }
+
+    private JobParameters buildJobParameters(File fileToImport, Cargue cargue, boolean esAdmin) {
+        String origen = (cargue.getOrigen() != null && !cargue.getOrigen().isBlank())
+                ? cargue.getOrigen()
+                : "APLICACION";
+
+        JobParametersBuilder jobParametersBuilder = new JobParametersBuilder()
+                .addString("fullPathFileName", fileToImport.getAbsolutePath())
+                .addLong("identificadorCargue", cargue.getId())
+                .addString("nombreArchivo", cargue.getNombreArchivo())
+                .addString("usuario", cargue.getUsuario() != null ? cargue.getUsuario() : "")
+                .addString("esAdmin", esAdmin ? "true" : "false")
+                .addString("origen", origen)
+                .addLong("timestamp", System.currentTimeMillis());
+
+        if (cargue.getCodigoMovimiento() != null && !cargue.getCodigoMovimiento().isBlank()) {
+            jobParametersBuilder.addString("codigoMovimiento", cargue.getCodigoMovimiento());
+        }
+
+        return jobParametersBuilder.toJobParameters();
     }
 
     @Override

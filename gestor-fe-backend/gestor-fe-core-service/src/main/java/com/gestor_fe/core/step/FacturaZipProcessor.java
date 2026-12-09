@@ -44,6 +44,7 @@ public class FacturaZipProcessor implements ItemProcessor<FacturaZipWrapperDto, 
     private final String usuarioAutenticado;
     private final boolean esAdmin;
     private final String codigoMovimiento;
+    private final String origen;
     private final FacturaService facturaService;
     private final ErrorCargueService errorCargueService;
     private final DocumentoRepository documentoRepository;
@@ -85,10 +86,23 @@ public class FacturaZipProcessor implements ItemProcessor<FacturaZipWrapperDto, 
                                ErrorCargueService errorCargueService,
                                DocumentoRepository documentoRepository,
                                AdminFeignClient adminFeignClient) {
+        this(identificadorCargue, usuarioAutenticado, esAdmin, codigoMovimiento, "APLICACION", facturaService, errorCargueService, documentoRepository, adminFeignClient);
+    }
+
+    public FacturaZipProcessor(Long identificadorCargue,
+                               String usuarioAutenticado,
+                               boolean esAdmin,
+                               String codigoMovimiento,
+                               String origen,
+                               FacturaService facturaService,
+                               ErrorCargueService errorCargueService,
+                               DocumentoRepository documentoRepository,
+                               AdminFeignClient adminFeignClient) {
         this.identificadorCargue = identificadorCargue;
         this.usuarioAutenticado = usuarioAutenticado;
         this.esAdmin = esAdmin;
         this.codigoMovimiento = codigoMovimiento;
+        this.origen = (origen != null && !origen.isBlank()) ? origen : "APLICACION";
         this.facturaService = facturaService;
         this.errorCargueService = errorCargueService;
         this.documentoRepository = documentoRepository;
@@ -725,6 +739,7 @@ public class FacturaZipProcessor implements ItemProcessor<FacturaZipWrapperDto, 
 
         factura.setEstado("RADICADO");
         factura.setFaseId(1L);
+        factura.setOrigen(this.origen);
         factura.setObservacion("");
 
         // Documento XML de la Factura (Tipo 06 - XML DE FACTURA)
