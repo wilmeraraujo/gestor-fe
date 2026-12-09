@@ -3,6 +3,8 @@ import { DataTableComponent } from '../../../shared/components/data-table/data-t
 import { CommonListarComponent } from '../../common-listar.component';
 import { CentroCosto } from '../../../models/centro-costo';
 import { CentroCostoService } from '../../../services/centro-costo.service';
+import { PrestadorService } from '../../../services/prestador.service';
+import { Prestador } from '../../../models/prestador';
 import { MatDialog } from '@angular/material/dialog';
 import { ModalComponent } from '../../../shared/components/modal/modal.component';
 
@@ -16,6 +18,7 @@ import { ModalComponent } from '../../../shared/components/modal/modal.component
 export class CentroCostoComponent extends CommonListarComponent<CentroCosto, CentroCostoService> implements OnInit {
 
   override titulo = 'Centro de costo';
+  prestadoresOptions: { value: string; label: string }[] = [];
 
   columnas = [
 
@@ -46,76 +49,123 @@ export class CentroCostoComponent extends CommonListarComponent<CentroCosto, Cen
 
   ];
 
-  campos = [
-
-    {
-      name: 'nit',
-      label: 'NIT',
-      type: 'text',
-      required: true
-    },
-
-    {
-      name: 'codigo',
-      label: 'Código',
-      type: 'text',
-      required: true
-    },
-
-    {
-      name: 'descripcion',
-      label: 'Descripción',
-      type: 'text',
-      required: true
-    }
-
-  ];
-
   constructor(
     service: CentroCostoService,
+    private prestadorService: PrestadorService,
     private dialog: MatDialog
   ) {
     super(service);
   }
 
   ngOnInit(): void {
+    this.cargarPrestadores();
     this.calcularRangos();
   }
 
-  agregar(): void {
-    const dialogRef = this.dialog.open(ModalComponent, {
-      width: '500px',
-      data: {
-        titulo: 'Nuevo centro de costo',
-        campos: this.campos,
-        formData: {},
-        service: this.service
-      }
-    });
-
-    dialogRef.afterClosed().subscribe(result => {
-      if (result) {
-        this.calcularRangos();
+  private cargarPrestadores(callback?: () => void): void {
+    this.prestadorService.getPaginableActivos('0', '2000').subscribe({
+      next: (resp: any) => {
+        const prestadores: Prestador[] = resp?.content || (Array.isArray(resp) ? resp : []);
+        this.prestadoresOptions = prestadores
+          .filter(p => p && p.nit)
+          .map(p => ({
+            value: p.nit,
+            label: `${p.nit} - ${p.razonSocial || ''}`.trim()
+          }));
+        if (callback) {
+          callback();
+        }
+      },
+      error: (err) => {
+        console.error('Error al cargar prestadores:', err);
+        if (callback) {
+          callback();
+        }
       }
     });
   }
 
-  editar(row: CentroCosto): void {
-    const dialogRef = this.dialog.open(ModalComponent, {
-      width: '500px',
-      data: {
-        titulo: 'Editar centro de costo',
-        campos: this.campos,
-        formData: row,
-        service: this.service
-      }
-    });
+  private getCamposModal(nitActual?: string): any[] {
+    const opciones = [...this.prestadoresOptions];
+    if (nitActual && !opciones.some(op => String(op.value) === String(nitActual))) {
+      opciones.unshift({ value: nitActual, label: nitActual });
+    }
 
-    dialogRef.afterClosed().subscribe(result => {
-      if (result) {
-        this.calcularRangos();
+    return [
+      {
+        name: 'nit',
+        label: 'NIT - Prestador / Cliente',
+        type: 'searchable-select',
+        placeholder: 'Seleccione un prestador...',
+        searchPlaceholder: 'Buscar por NIT o razón social...',
+        options: opciones,
+        required: true
+      },
+      {
+        name: 'codigo',
+        label: 'Código',
+        type: 'text',
+        required: true
+      },
+      {
+        name: 'descripcion',
+        label: 'Descripción',
+        type: 'text',
+        required: true
       }
-    });
+    ];
+  }
+
+  agregar(): void {
+    const abrirModal = () => {
+      const dialogRef = this.dialog.open(ModalComponent, {
+        width: '550px',
+        data: {
+          titulo: 'Nuevo centro de costo',
+          campos: this.getCamposModal(),
+          formData: {},
+          service: this.service
+        }
+      });
+
+      dialogRef.afterClosed().subscribe(result => {
+        if (result) {
+          this.calcularRangos();
+        }
+      });
+    };
+
+    if (this.prestadoresOptions.length === 0) {
+      this.cargarPrestadores(abrirModal);
+    } else {
+      abrirModal();
+    }
+  }
+
+  editar(row: CentroCosto): void {
+    const abrirModal = () => {
+      const dialogRef = this.dialog.open(ModalComponent, {
+        width: '550px',
+        data: {
+          titulo: 'Editar centro de costo',
+          campos: this.getCamposModal(row?.nit),
+          formData: row,
+          service: this.service
+        }
+      });
+
+      dialogRef.afterClosed().subscribe(result => {
+        if (result) {
+          this.calcularRangos();
+        }
+      });
+    };
+
+    if (this.prestadoresOptions.length === 0) {
+      this.cargarPrestadores(abrirModal);
+    } else {
+      abrirModal();
+    }
   }
 
   buscar(texto: string): void {

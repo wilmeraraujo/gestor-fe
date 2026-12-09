@@ -2,3 +2,133 @@
 .form-select{
   min-height: 48px;
 }
+
+.searchable-select-wrapper {
+  position: relative;
+}
+
+.searchable-select-trigger {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+  padding-right: 2.25rem;
+  overflow: hidden;
+}
+
+.searchable-select-trigger.is-open {
+  border-color: #86b7fe;
+  box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+.searchable-select-trigger.is-invalid-custom {
+  border-color: #dc3545;
+}
+
+.searchable-select-value {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  width: 100%;
+}
+
+.placeholder-text {
+  color: #6c757d;
+}
+
+.searchable-select-panel {
+  margin-top: 6px;
+  background: #ffffff;
+  border: 1px solid #dee2e6;
+  border-radius: 14px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.searchable-select-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #f1f5f9;
+  background: #f8fafc;
+}
+
+.searchable-select-search .search-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: #64748b;
+}
+
+.search-input-field {
+  border: none;
+  outline: none;
+  background: transparent;
+  width: 100%;
+  font-size: 0.92rem;
+  color: #1e293b;
+}
+
+.clear-search-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  color: #94a3b8;
+  cursor: pointer;
+}
+
+.clear-search-btn mat-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.searchable-select-list {
+  max-height: 210px;
+  overflow-y: auto;
+}
+
+.searchable-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+  font-size: 0.92rem;
+  color: #1e293b;
+  transition: background-color 0.15s ease;
+}
+
+.searchable-select-option:hover {
+  background-color: #f1f5f9;
+}
+
+.searchable-select-option.selected {
+  background-color: #e0f2fe;
+  color: #0369a1;
+  font-weight: 600;
+}
+
+.option-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.selected-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.searchable-select-empty {
+  padding: 14px;
+  text-align: center;
+  font-size: 0.88rem;
+  color: #64748b;
+}

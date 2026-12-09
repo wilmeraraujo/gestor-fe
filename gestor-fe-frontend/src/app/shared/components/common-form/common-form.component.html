@@ -64,6 +64,54 @@
         </option>
       </select>
 
+      <!-- SEARCHABLE SELECT -->
+      <div *ngIf="campo.type === 'searchable-select'" class="searchable-select-wrapper">
+        <div
+          class="form-select rounded-4 searchable-select-trigger"
+          [class.is-open]="dropdownAbierto[campo.name]"
+          [class.is-invalid-custom]="form.get(campo.name)?.invalid && form.get(campo.name)?.touched"
+          (click)="toggleSearchableSelect(campo.name, $event)">
+          <span class="searchable-select-value" [class.placeholder-text]="!getSelectedOptionLabel(campo)">
+            {{ getSelectedOptionLabel(campo) || campo.placeholder || 'Seleccione una opción...' }}
+          </span>
+        </div>
+
+        <div *ngIf="dropdownAbierto[campo.name]" class="searchable-select-panel" (click)="$event.stopPropagation()">
+          <div class="searchable-select-search">
+            <mat-icon class="search-icon">search</mat-icon>
+            <input
+              type="text"
+              class="search-input-field"
+              [(ngModel)]="filtrosSelect[campo.name]"
+              [ngModelOptions]="{ standalone: true }"
+              [placeholder]="campo.searchPlaceholder || 'Buscar por coincidencia...'" />
+            <button
+              *ngIf="filtrosSelect[campo.name]"
+              type="button"
+              class="clear-search-btn"
+              (click)="filtrosSelect[campo.name] = ''">
+              <mat-icon>close</mat-icon>
+            </button>
+          </div>
+
+          <div class="searchable-select-list">
+            <div
+              *ngFor="let op of getFilteredOptions(campo)"
+              class="searchable-select-option"
+              [class.selected]="'' + form.get(campo.name)?.value === '' + op.value"
+              (click)="selectSearchableOption(campo.name, op.value, $event)">
+              <span class="option-label">{{ op.label }}</span>
+              <mat-icon *ngIf="'' + form.get(campo.name)?.value === '' + op.value" class="selected-icon">
+                check
+              </mat-icon>
+            </div>
+            <div *ngIf="getFilteredOptions(campo).length === 0" class="searchable-select-empty">
+              No se encontraron coincidencias
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- FILE -->
       <div *ngIf="campo.type === 'file'">
         <input

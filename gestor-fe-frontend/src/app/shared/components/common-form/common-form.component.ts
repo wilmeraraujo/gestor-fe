@@ -1,14 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, Input } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, OnInit, Input, HostListener, ElementRef } from '@angular/core';
+import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
 import Swal from 'sweetalert2';
 import { LoginService } from '../../../services/login.service';
 
 @Component({
   selector: 'app-common-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, MatIconModule],
   templateUrl: './common-form.component.html',
   styleUrl: './common-form.component.css'
 })
@@ -20,12 +21,22 @@ export class CommonFormComponent implements OnInit {
 
   form!: FormGroup;
   archivosSubidos: { [key: string]: File } = {};
+  dropdownAbierto: { [key: string]: boolean } = {};
+  filtrosSelect: { [key: string]: string } = {};
 
   constructor(
     private fb: FormBuilder,
     private dialogRef: MatDialogRef<CommonFormComponent>,
-    private loginService: LoginService
+    private loginService: LoginService,
+    private elementRef: ElementRef
   ) {}
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent): void {
+    if (!this.elementRef.nativeElement.contains(event.target)) {
+      this.dropdownAbierto = {};
+    }
+  }
 
   ngOnInit(): void {
     const group: any = {};
@@ -165,6 +176,49 @@ export class CommonFormComponent implements OnInit {
         });
       }
     });
+  }
+
+  toggleSearchableSelect(fieldName: string, event: MouseEvent): void {
+    event.stopPropagation();
+    const estabaAbierto = !!this.dropdownAbierto[fieldName];
+    this.dropdownAbierto = {};
+    this.dropdownAbierto[fieldName] = !estabaAbierto;
+    if (this.dropdownAbierto[fieldName]) {
+      this.filtrosSelect[fieldName] = this.filtrosSelect[fieldName] || '';
+    } else {
+      this.form.get(fieldName)?.markAsTouched();
+    }
+  }
+
+  getFilteredOptions(campo: any): any[] {
+    const options = campo?.options || [];
+    const term = (this.filtrosSelect[campo.name] || '').trim().toLowerCase();
+    if (!term) {
+      return options;
+    }
+    return options.filter((op: any) => {
+      const label = String(op.label ?? '').toLowerCase();
+      const value = String(op.value ?? '').toLowerCase();
+      return label.includes(term) || value.includes(term);
+    });
+  }
+
+  getSelectedOptionLabel(campo: any): string {
+    const currentValue = this.form.get(campo.name)?.value;
+    if (currentValue === null || currentValue === undefined || currentValue === '') {
+      return '';
+    }
+    const found = (campo?.options || []).find((op: any) => String(op.value) === String(currentValue));
+    return found ? found.label : String(currentValue);
+  }
+
+  selectSearchableOption(fieldName: string, value: any, event: MouseEvent): void {
+    event.stopPropagation();
+    const control = this.form.get(fieldName);
+    control?.setValue(value);
+    control?.markAsDirty();
+    control?.markAsTouched();
+    this.dropdownAbierto[fieldName] = false;
   }
 
   cerrar(): void {
