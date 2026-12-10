@@ -320,4 +320,19 @@ export class FacturaService extends CommonService<Factura> {
       { headers: this.cabeceras }
     );
   }
+
+  public listarCentrosCosto(facturaId: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.endPointBase}/${facturaId}/centros-costo`);
+  }
+
+  public asignarCentrosCosto(
+    facturaId: number,
+    payload: { usuario: string; asignaciones: any[] }
+  ): Observable<Factura> {
+    return this.http.put<Factura>(
+      `${this.endPointBase}/${facturaId}/centros-costo`,
+      payload,
+      { headers: this.cabeceras }
+    );
+  }
 }

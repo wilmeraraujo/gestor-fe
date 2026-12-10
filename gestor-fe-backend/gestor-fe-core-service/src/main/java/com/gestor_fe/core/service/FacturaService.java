@@ -7,8 +7,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.gestor_fe.core.dto.AsignacionCentroCostoRequestDto;
 import com.gestor_fe.core.dto.FacturaFilterDto;
 import com.gestor_fe.core.dto.GestionDto;
+import com.gestor_fe.core.entity.AsignacionCentroCosto;
 import com.gestor_fe.core.entity.Factura;
 
 public interface FacturaService {
@@ -26,6 +28,8 @@ public interface FacturaService {
     Factura procesarCausacionFase2(Long id, String codigoTipoRegistroContable, String numeroCausacion, String usuario, MultipartFile archivoCausacion);
     Factura procesarPagoFase4(Long id, String codigoTipoRegistroContable, String numeroCausacion, String usuario, MultipartFile soporteTb, MultipartFile comprobantePago);
     Factura asignarConcepto(Long id, String codigoConcepto, String usuario);
+    List<AsignacionCentroCosto> listarCentrosCostoPorFactura(Long facturaId);
+    Factura asignarCentrosCosto(Long facturaId, AsignacionCentroCostoRequestDto request);
 
     // AUXILIARES Y CRITERIA
     List<String> findExistingCufes(List<String> cufes);

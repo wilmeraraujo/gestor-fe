@@ -12,6 +12,10 @@ public interface CentroCostoService extends GlobalService<CentroCosto> {
 
 	Page<CentroCosto> findByDeletedAtIsNull(Pageable pageable);
 
+	List<CentroCosto> findAllActivos();
+
+	List<CentroCosto> findActivosByNit(String nit);
+
 	List<CentroCosto> findByDescripcion(String desc);
 
 }

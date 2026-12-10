@@ -1,6 +1,7 @@
 import { Documento } from './documento';
 import { Gestion } from './gestion';
 import { FacturaItem } from './factura-item';
+import { AsignacionCentroCosto } from './asignacion-centro-costo';
 
 export interface Factura {
   id: number;
@@ -84,4 +85,5 @@ export interface Factura {
   documentos?: Documento[] | any[]; // Relación OneToMany de soportes
   gestiones?: Gestion[];            // 👈 Historial de trazabilidad (Gestión OneToMany)
   items?: FacturaItem[];            // 📦 Líneas / Ítems facturados
+  asignacionesCentroCosto?: AsignacionCentroCosto[];
 }

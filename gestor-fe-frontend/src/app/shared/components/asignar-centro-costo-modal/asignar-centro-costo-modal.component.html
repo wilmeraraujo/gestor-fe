@@ -1,0 +1,207 @@
+<div class="cc-modal-container">
+
+  <!-- HEADER -->
+  <div class="modal-header d-flex align-items-center justify-content-between">
+    <div class="d-flex align-items-center gap-3">
+      <div class="header-icon-badge">
+        <mat-icon>account_balance</mat-icon>
+      </div>
+      <div>
+        <h2 class="modal-title mb-0">Asignación de Centros de Costo</h2>
+        <div class="modal-subtitle">
+          Factura <strong>{{ factura.numeroFactura }}</strong>
+          &middot; NIT: {{ factura.nit }}
+          &middot; {{ factura.razonSocialEmisor }}
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex align-items-center gap-3">
+      <div class="total-factura-pill">
+        <span class="pill-label">Valor Total Factura</span>
+        <span class="pill-value">{{ valorTotalFactura | currency:'COP':'symbol':'1.2-2' }}</span>
+      </div>
+
+      <button mat-icon-button class="btn-close-modal" (click)="cerrar()" aria-label="Cerrar">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="modal-body-custom">
+    <div *ngIf="cargando" class="d-flex flex-column align-items-center justify-content-center py-5">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p class="mt-3 text-muted">Cargando centros de costo...</p>
+    </div>
+
+    <div *ngIf="!cargando">
+
+      <!-- BARRA SUPERIOR DE FILTRO Y ACCIONES -->
+      <div class="toolbar-cc">
+        <div class="search-cc-box">
+          <mat-icon>search</mat-icon>
+          <input
+            type="text"
+            [(ngModel)]="filtroTexto"
+            placeholder="Filtrar lista de centros de costo (código, descripción o NIT)..." />
+          <button *ngIf="filtroTexto" type="button" class="btn-clear-search" (click)="filtroTexto = ''">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <label class="toggle-all-cc" *ngIf="todosCentros.length > centrosPorNit.length">
+            <input type="checkbox" [(ngModel)]="mostrarTodos" />
+            <span>Mostrar todos los NIT ({{ todosCentros.length }})</span>
+          </label>
+
+          <button
+            type="button"
+            class="btn btn-outline-secondary btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-1"
+            (click)="redistribuirEquitativamente(false)"
+            matTooltip="Repartir 100% en partes iguales entre las filas actuales">
+            <mat-icon style="font-size: 16px; width: 16px; height: 16px;">balance</mat-icon>
+            Distribuir equitativamente
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-primary btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-1 btn-add-cc"
+            (click)="agregarCentroCosto()">
+            <mat-icon style="font-size: 17px; width: 17px; height: 17px;">add</mat-icon>
+            Agregar centro de costo
+          </button>
+        </div>
+      </div>
+
+      <div *ngIf="catalogoDisponible.length === 0" class="alert alert-warning rounded-4 mb-3">
+        No hay centros de costo activos registrados para este filtro. Verifique el módulo
+        <strong>Administración → Centro de costo</strong>.
+      </div>
+
+      <!-- TABLA DE DISTRIBUCIÓN -->
+      <div class="cc-table-card">
+        <table class="table align-middle mb-0 cc-table">
+          <thead>
+            <tr>
+              <th style="width: 44px;">#</th>
+              <th>Centro de Costo <span class="text-danger">*</span></th>
+              <th style="width: 155px;">Porcentaje (%) <span class="text-danger">*</span></th>
+              <th style="width: 210px;">Valor ($) <span class="text-danger">*</span></th>
+              <th style="width: 110px;" class="text-center">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let fila of filas; let i = index">
+              <td class="text-muted fw-semibold">{{ i + 1 }}</td>
+
+              <td>
+                <select
+                  class="form-select rounded-3"
+                  [ngModel]="fila.centroCostoId"
+                  (ngModelChange)="onSeleccionarCentro(i, $event)">
+                  <option [ngValue]="null" disabled>Seleccione un centro de costo...</option>
+                  <option
+                    *ngFor="let cc of opcionesParaFila(i)"
+                    [ngValue]="cc.id"
+                    [disabled]="estaUsadoEnOtraFila(cc.id, i)">
+                    {{ cc.codigo }} - {{ cc.descripcion }}{{ mostrarTodos ? ' (NIT: ' + cc.nit + ')' : '' }}
+                  </option>
+                </select>
+              </td>
+
+              <td>
+                <div class="input-group">
+                  <input
+                    type="number"
+                    class="form-control rounded-start-3 text-end"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    [ngModel]="fila.porcentaje"
+                    (ngModelChange)="onPorcentajeChange(i, $event)" />
+                  <span class="input-group-text rounded-end-3">%</span>
+                </div>
+              </td>
+
+              <td>
+                <div class="input-group">
+                  <span class="input-group-text rounded-start-3">$</span>
+                  <input
+                    type="number"
+                    class="form-control rounded-end-3 text-end"
+                    min="0"
+                    step="0.01"
+                    [ngModel]="fila.valor"
+                    (ngModelChange)="onValorChange(i, $event)" />
+                </div>
+              </td>
+
+              <td class="text-center text-nowrap">
+                <button
+                  *ngIf="porcentajePendiente !== 0"
+                  type="button"
+                  mat-icon-button
+                  class="btn-row-action btn-row-fill"
+                  (click)="completarRestanteEnFila(i)"
+                  matTooltip="Ajustar restante en esta fila para completar 100%">
+                  <mat-icon>auto_fix_high</mat-icon>
+                </button>
+
+                <button
+                  type="button"
+                  mat-icon-button
+                  class="btn-row-action btn-row-delete"
+                  (click)="quitarCentroCosto(i)"
+                  [matTooltip]="filas.length > 1 ? 'Quitar centro de costo' : 'Reiniciar fila'">
+                  <mat-icon>delete_outline</mat-icon>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- RESUMEN EN VIVO -->
+      <div class="summary-bar" [class.summary-ok]="esDistribucionValida" [class.summary-warn]="!esDistribucionValida">
+        <div class="summary-item">
+          <span class="summary-label">Total Porcentaje Asignado:</span>
+          <strong class="summary-val">{{ totalPorcentaje | number:'1.2-2' }}%</strong>
+          <span class="summary-diff" *ngIf="porcentajePendiente !== 0">
+            ({{ porcentajePendiente > 0 ? 'Falta ' : 'Excede ' }}{{ (porcentajePendiente < 0 ? -porcentajePendiente : porcentajePendiente) | number:'1.2-2' }}%)
+          </span>
+        </div>
+
+        <div class="summary-item">
+          <span class="summary-label">Total Valor Asignado:</span>
+          <strong class="summary-val">{{ totalValor | currency:'COP':'symbol':'1.2-2' }}</strong>
+          <span class="summary-diff" *ngIf="valorPendiente !== 0">
+            ({{ valorPendiente > 0 ? 'Falta ' : 'Excede ' }}{{ (valorPendiente < 0 ? -valorPendiente : valorPendiente) | currency:'COP':'symbol':'1.2-2' }})
+          </span>
+        </div>
+
+        <div class="summary-status">
+          <mat-icon>{{ esDistribucionValida ? 'check_circle' : 'error_outline' }}</mat-icon>
+          <span>{{ esDistribucionValida ? 'Distribución cuadrada al 100%' : 'Debe cuadrar al 100% y al valor total de la factura' }}</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="modal-footer-custom d-flex justify-content-end gap-2">
+    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" (click)="cerrar()" [disabled]="guardando">
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="btn btn-primary rounded-pill px-4 btn-save-cc"
+      (click)="guardar()"
+      [disabled]="!esDistribucionValida || guardando || cargando">
+      {{ guardando ? 'Guardando...' : 'Guardar distribución' }}
+    </button>
+  </div>
+
+</div>

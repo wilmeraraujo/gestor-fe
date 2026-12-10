@@ -148,12 +148,19 @@
                 <mat-icon>edit</mat-icon>
               </button>
 
+              <!-- 🏢 ASIGNAR CENTRO DE COSTO -->
+              <button *ngIf="mostrarAsignarCentroCosto && row.estadoNombre !== 'PROCESANDO'" mat-icon-button
+                class="btn-action btn-action-concepto" (click)="onAsignarCentroCosto(row)"
+                [matTooltip]="tooltipAsignarCentroCosto">
+                <mat-icon>account_balance</mat-icon>
+              </button>
+
               <!-- 🧾 GESTIONAR FACTURA (OCULTO EN ANULADO, RECHAZADO, PROCESANDO) -->
               <button *ngIf="puedeGestionarFactura(row)" mat-icon-button class="btn-action btn-action-invoice"
-                [disabled]="requiereConceptoParaGestionar && !tieneConcepto(row)"
-                [class.btn-action-disabled]="requiereConceptoParaGestionar && !tieneConcepto(row)"
+                [disabled]="gestionarDeshabilitado(row)"
+                [class.btn-action-disabled]="gestionarDeshabilitado(row)"
                 (click)="onGestionarFactura(row)"
-                [matTooltip]="(requiereConceptoParaGestionar && !tieneConcepto(row)) ? 'Debe asignar un concepto para habilitar la gestión' : 'Gestionar'">
+                [matTooltip]="tooltipGestionar(row)">
                 <mat-icon>receipt_long</mat-icon>
               </button>
 

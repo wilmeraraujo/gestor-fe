@@ -15,6 +15,10 @@ public interface CentroCostoRepository extends JpaRepository<CentroCosto, Long> 
 
 	Page<CentroCosto> findByDeletedAtIsNull(Pageable pageable);
 
+	List<CentroCosto> findByDeletedAtIsNullOrderByCodigoAsc();
+
+	List<CentroCosto> findByNitAndDeletedAtIsNullOrderByCodigoAsc(String nit);
+
 	@Query("select x from CentroCosto x where deletedAt is null and (upper(x.descripcion) like upper(concat('%', ?1, '%')) or upper(x.codigo) like upper(concat('%', ?1, '%')) or upper(x.nit) like upper(concat('%', ?1, '%')))")
 	List<CentroCosto> findByDescripcion(String desc);
 

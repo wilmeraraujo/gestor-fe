@@ -29,12 +29,16 @@
           [mostrarEditar]="false"
           [mostrarEliminar]="false"
           [mostrarFichaFactura]="true"
+          [mostrarAsignarCentroCosto]="esGestorF1"
+          [tooltipAsignarCentroCosto]="'Centro costo'"
           [mostrarDetalle]="true"
           [mostrarGestionarFactura]="esGestorF1"
+          [requiereCentroCostoParaGestionar]="true"
 
           (filtrosChange)="onFiltrosChange($event)"
           (paginar)="paginar($event)"
           (verFichaFactura)="abrirFichaFactura($event)"
+          (asignarCentroCosto)="abrirModalCentroCosto($event)"
           (verDetalle)="verSoportesFactura($event)"
           (gestionarFactura)="abrirModalGestionar($event)"
           (refrescar)="onRefrescar()"
@@ -71,10 +75,20 @@
               <mat-icon>list_alt</mat-icon> Ficha / Ítems
             </button>
 
+            <!-- 🏢 BOTÓN CENTRO DE COSTO DESDE EL VISOR DE PESTAÑA 2 -->
+            <button
+              *ngIf="esGestorF1 && facturaSeleccionada && facturaSeleccionada.estado !== 'ANULADO'"
+              mat-stroked-button
+              style="border-color: #6366f1; color: #6366f1;"
+              (click)="abrirModalCentroCosto(facturaSeleccionada)">
+              <mat-icon>account_balance</mat-icon> Centro costo
+            </button>
+
             <!-- 🧾 BOTÓN DE GESTIÓN DIRECTA DESDE EL VISOR DE PESTAÑA 2 -->
             <button
               *ngIf="esGestorF1 && facturaSeleccionada && facturaSeleccionada.estado !== 'ANULADO'"
               mat-raised-button
+              [disabled]="!tieneCentroCosto(facturaSeleccionada)"
               style="background-color: #10b981; color: #ffffff;"
               (click)="abrirModalGestionar(facturaSeleccionada)">
               <mat-icon>receipt_long</mat-icon> Gestionar

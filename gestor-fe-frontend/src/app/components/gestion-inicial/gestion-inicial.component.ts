@@ -15,6 +15,7 @@ import { DataTableComponent } from '../../shared/components/data-table/data-tabl
 import { CommonListarComponent } from '../common-listar.component';
 import { ModalComponent } from '../../shared/components/modal/modal.component';
 import { FichaFacturaModalComponent } from '../../shared/components/ficha-factura-modal/ficha-factura-modal.component';
+import { AsignarCentroCostoModalComponent } from '../../shared/components/asignar-centro-costo-modal/asignar-centro-costo-modal.component';
 
 import { Factura } from '../../models/factura';
 import { Documento } from '../../models/documento';
@@ -79,6 +80,7 @@ export class GestionInicialComponent extends CommonListarComponent<Factura, Fact
     { field: 'razonSocialEmisor', header: 'Razón Social' },
     { field: 'numeroFactura', header: 'No. Factura' },
     { field: 'valorTotal', header: 'Valor Total' },
+    { field: 'centrosCostoTexto', header: 'Centro de Costo' },
     { field: 'fechaEmision', header: 'Fecha Emisión' },
     { field: 'cufe', header: 'CUFE' },
     { field: 'faseNombre', header: 'Fase' },
@@ -201,10 +203,43 @@ export class GestionInicialComponent extends CommonListarComponent<Factura, Fact
   }
 
   private mapearFaseNombre(facturas: Factura[]): any[] {
-    return (facturas || []).map(f => ({
-      ...f,
-      faseNombre: this.mapaFases[f.faseId] || `Fase ${f.faseId}`
-    }));
+    return (facturas || []).map(f => {
+      const asignaciones = f.asignacionesCentroCosto || [];
+      const centrosCostoTexto = asignaciones.length > 0
+        ? asignaciones.map(a => `${a.codigoCentroCosto} (${Number(a.porcentaje)}%)`).join(', ')
+        : 'Sin asignar';
+
+      return {
+        ...f,
+        faseNombre: this.mapaFases[f.faseId] || `Fase ${f.faseId}`,
+        centrosCostoTexto
+      };
+    });
+  }
+
+  tieneCentroCosto(row: any): boolean {
+    return Array.isArray(row?.asignacionesCentroCosto) && row.asignacionesCentroCosto.length > 0;
+  }
+
+  abrirModalCentroCosto(row: Factura): void {
+    const dialogRef = this.dialog.open(AsignarCentroCostoModalComponent, {
+      width: '920px',
+      maxWidth: '95vw',
+      data: { factura: row }
+    });
+
+    dialogRef.afterClosed().subscribe(guardado => {
+      if (guardado) {
+        this.cargarDatosPaginados();
+        if (this.facturaSeleccionada && this.facturaSeleccionada.id === row.id) {
+          this.service.ver(row.id).subscribe({
+            next: (f: Factura) => {
+              this.facturaSeleccionada = f;
+            }
+          });
+        }
+      }
+    });
   }
 
   private cargarListasMaestras(): void {

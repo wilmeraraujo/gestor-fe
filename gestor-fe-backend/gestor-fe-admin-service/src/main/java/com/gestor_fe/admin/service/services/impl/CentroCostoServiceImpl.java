@@ -24,6 +24,18 @@ public class CentroCostoServiceImpl extends GlobalServiceImpl<CentroCosto, Centr
 
 	@Override
 	@Transactional(readOnly = true)
+	public List<CentroCosto> findAllActivos() {
+		return repository.findByDeletedAtIsNullOrderByCodigoAsc();
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public List<CentroCosto> findActivosByNit(String nit) {
+		return repository.findByNitAndDeletedAtIsNullOrderByCodigoAsc(nit);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
 	public List<CentroCosto> findByDescripcion(String desc) {
 		return repository.findByDescripcion(desc);
 	}

@@ -32,7 +32,8 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
 /* 🪟 REDONDEO ELEGANTE GLOBAL PARA MODALES */
 .custom-ficha-dialog .mat-mdc-dialog-surface,
 .mat-mdc-dialog-surface:has(.ficha-modal-container),
-.mat-mdc-dialog-surface:has(.historial-modal-container) {
+.mat-mdc-dialog-surface:has(.historial-modal-container),
+.mat-mdc-dialog-surface:has(.cc-modal-container) {
   border-radius: 26px !important;
   overflow: hidden !important;
 }

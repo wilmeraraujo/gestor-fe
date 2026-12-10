@@ -288,4 +288,22 @@ public class Factura {
     @JsonIgnoreProperties({"facturas", "errores"})
     @ToString.Exclude
     private Cargue cargue;
+
+    // =========================================================================
+    // 🏢 RELACIÓN 4: Asignación de Centros de Costos
+    // =========================================================================
+    @OneToMany(mappedBy = "factura", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @ToString.Exclude
+    @OrderBy("id ASC")
+    @SQLRestriction("deleted_at IS NULL")
+    @JsonIgnoreProperties("factura")
+    private List<AsignacionCentroCosto> asignacionesCentroCosto = new ArrayList<>();
+
+    public void addAsignacionCentroCosto(AsignacionCentroCosto asignacion) {
+        if (this.asignacionesCentroCosto == null) {
+            this.asignacionesCentroCosto = new ArrayList<>();
+        }
+        this.asignacionesCentroCosto.add(asignacion);
+        asignacion.setFactura(this);
+    }
 }

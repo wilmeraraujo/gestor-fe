@@ -3,15 +3,19 @@ package com.gestor_fe.core.service.impl;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.apache.poi.ss.usermodel.Workbook;
 
@@ -40,13 +44,17 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.gestor_fe.core.client.AdminFeignClient;
+import com.gestor_fe.core.dto.AsignacionCentroCostoItemDto;
+import com.gestor_fe.core.dto.AsignacionCentroCostoRequestDto;
 import com.gestor_fe.core.dto.ConfiguracionFaseExtensionDto;
 import com.gestor_fe.core.dto.ExtensionDto;
 import com.gestor_fe.core.dto.FacturaFilterDto;
 import com.gestor_fe.core.dto.GestionDto;
+import com.gestor_fe.core.entity.AsignacionCentroCosto;
 import com.gestor_fe.core.entity.Documento;
 import com.gestor_fe.core.entity.Factura;
 import com.gestor_fe.core.entity.Gestion;
+import com.gestor_fe.core.repository.AsignacionCentroCostoRepository;
 import com.gestor_fe.core.repository.FacturaRepository;
 import com.gestor_fe.core.service.FacturaService;
 
@@ -66,6 +74,7 @@ public class FacturaServiceImpl implements FacturaService {
 
     private final FacturaRepository repository;
     private final AdminFeignClient adminFeignClient;
+    private final AsignacionCentroCostoRepository asignacionCentroCostoRepository;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -73,9 +82,13 @@ public class FacturaServiceImpl implements FacturaService {
     @Value("${ruta.storage.validos}")
     private String rutaStorageValidos;
 
-    public FacturaServiceImpl(FacturaRepository repository, AdminFeignClient adminFeignClient) {
+    public FacturaServiceImpl(
+            FacturaRepository repository,
+            AdminFeignClient adminFeignClient,
+            AsignacionCentroCostoRepository asignacionCentroCostoRepository) {
         this.repository = repository;
         this.adminFeignClient = adminFeignClient;
+        this.asignacionCentroCostoRepository = asignacionCentroCostoRepository;
     }
 
     @Override
@@ -290,6 +303,10 @@ public class FacturaServiceImpl implements FacturaService {
         switch (fase) {
             case 1:
                 if (esAprobado) {
+                    if (!asignacionCentroCostoRepository.existsByFacturaIdAndDeletedAtIsNull(id)) {
+                        throw new IllegalArgumentException(
+                                "Debe asignar al menos un Centro de Costo a la factura antes de aprobar la Gestión Inicial.");
+                    }
                     factura.setEstado("EN GESTIÓN");
                     factura.setFaseId(2L);
                     factura.setObservacion(null);
@@ -1561,6 +1578,104 @@ public class FacturaServiceImpl implements FacturaService {
         factura.addGestion(gestion);
 
         LOGGER.info("🏷️ Factura ID {} asignada con Concepto: {}", id, factura.getCodigoConcepto());
+        return repository.save(factura);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AsignacionCentroCosto> listarCentrosCostoPorFactura(Long facturaId) {
+        return asignacionCentroCostoRepository.findByFacturaIdAndDeletedAtIsNullOrderByIdAsc(facturaId);
+    }
+
+    @Override
+    @Transactional
+    public Factura asignarCentrosCosto(Long facturaId, AsignacionCentroCostoRequestDto request) {
+        Factura factura = repository.findById(facturaId)
+                .orElseThrow(() -> new IllegalArgumentException("No se encontró la factura con ID: " + facturaId));
+
+        if (request == null || request.getAsignaciones() == null || request.getAsignaciones().isEmpty()) {
+            throw new IllegalArgumentException("Debe asignar al menos un centro de costo a la factura.");
+        }
+
+        String usuarioAccion = (request.getUsuario() != null && !request.getUsuario().isBlank())
+                ? request.getUsuario().trim()
+                : "SISTEMA";
+
+        Set<Long> centrosVistos = new HashSet<>();
+        BigDecimal sumaPorcentaje = BigDecimal.ZERO;
+        BigDecimal sumaValor = BigDecimal.ZERO;
+        List<AsignacionCentroCosto> nuevas = new ArrayList<>();
+        List<String> detalleLog = new ArrayList<>();
+
+        for (AsignacionCentroCostoItemDto item : request.getAsignaciones()) {
+            if (item == null || item.getCentroCostoId() == null) {
+                throw new IllegalArgumentException("Todos los registros deben tener un centro de costo seleccionado.");
+            }
+            if (!centrosVistos.add(item.getCentroCostoId())) {
+                throw new IllegalArgumentException("No se puede repetir el mismo centro de costo en la factura.");
+            }
+            if (item.getPorcentaje() == null || item.getPorcentaje().compareTo(BigDecimal.ZERO) <= 0) {
+                throw new IllegalArgumentException("El porcentaje debe ser mayor a 0% en todos los centros de costo.");
+            }
+            if (item.getValor() == null || item.getValor().compareTo(BigDecimal.ZERO) <= 0) {
+                throw new IllegalArgumentException("El valor asignado debe ser mayor a 0 en todos los centros de costo.");
+            }
+
+            BigDecimal pct = item.getPorcentaje().setScale(4, RoundingMode.HALF_UP);
+            BigDecimal val = item.getValor().setScale(2, RoundingMode.HALF_UP);
+
+            sumaPorcentaje = sumaPorcentaje.add(pct);
+            sumaValor = sumaValor.add(val);
+
+            AsignacionCentroCosto ent = new AsignacionCentroCosto();
+            ent.setFactura(factura);
+            ent.setCentroCostoId(item.getCentroCostoId());
+            ent.setNit(item.getNit() != null ? item.getNit().trim() : factura.getNit());
+            ent.setCodigoCentroCosto(item.getCodigoCentroCosto() != null ? item.getCodigoCentroCosto().trim() : "");
+            ent.setDescripcionCentroCosto(item.getDescripcionCentroCosto() != null ? item.getDescripcionCentroCosto().trim() : "");
+            ent.setPorcentaje(pct);
+            ent.setValor(val);
+            ent.setUsuario(usuarioAccion);
+            ent.setUpdatedAt(LocalDateTime.now());
+            nuevas.add(ent);
+
+            detalleLog.add(String.format("%s - %s: %s%% ($%s)",
+                    ent.getCodigoCentroCosto(),
+                    ent.getDescripcionCentroCosto(),
+                    pct.stripTrailingZeros().toPlainString(),
+                    val.toPlainString()));
+        }
+
+        if (sumaPorcentaje.subtract(new BigDecimal("100")).abs().compareTo(new BigDecimal("0.05")) > 0) {
+            throw new IllegalArgumentException(
+                    "La suma de porcentajes debe ser igual al 100% (actual: "
+                            + sumaPorcentaje.setScale(2, RoundingMode.HALF_UP) + "%).");
+        }
+
+        if (factura.getValorTotal() != null && factura.getValorTotal().compareTo(BigDecimal.ZERO) > 0) {
+            BigDecimal diffValor = sumaValor.subtract(factura.getValorTotal()).abs();
+            if (diffValor.compareTo(new BigDecimal("1.00")) > 0) {
+                throw new IllegalArgumentException(
+                        "La suma de los valores ($" + sumaValor + ") debe coincidir con el valor total de la factura ($"
+                                + factura.getValorTotal().setScale(2, RoundingMode.HALF_UP) + ").");
+            }
+        }
+
+        factura.getAsignacionesCentroCosto().clear();
+        for (AsignacionCentroCosto ent : nuevas) {
+            factura.addAsignacionCentroCosto(ent);
+        }
+
+        Gestion gestion = new Gestion();
+        gestion.setFactura(factura);
+        gestion.setUsuario(usuarioAccion);
+        gestion.setAccion("ASIGNAR_CENTRO_COSTO");
+        gestion.setObservacion("Distribución por Centro de Costos: " + String.join(" | ", detalleLog));
+        gestion.setFaseId(factura.getFaseId());
+        gestion.setEstadoResultado(factura.getEstado() != null ? factura.getEstado() : "RADICADO");
+        factura.addGestion(gestion);
+
+        LOGGER.info("🏢 Factura ID {} asignada con {} centro(s) de costo", facturaId, nuevas.size());
         return repository.save(factura);
     }
 }

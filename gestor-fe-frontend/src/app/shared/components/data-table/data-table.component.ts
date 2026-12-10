@@ -56,6 +56,9 @@ export class DataTableComponent implements OnInit, AfterViewInit, OnChanges, OnD
   @Input() requiereConceptoParaGestionar = false;
   @Input() mostrarAsignarConcepto = false;
   @Input() tooltipAsignarConcepto: string = 'Asignar Concepto';
+  @Input() requiereCentroCostoParaGestionar = false;
+  @Input() mostrarAsignarCentroCosto = false;
+  @Input() tooltipAsignarCentroCosto: string = 'Centro costo';
   @Input() mostrarEditar = true;
   @Input() mostrarEliminar = true;
   @Input() mostrarActivarInactivar: boolean = false;
@@ -78,6 +81,7 @@ export class DataTableComponent implements OnInit, AfterViewInit, OnChanges, OnD
   @Output() verHistorial = new EventEmitter<any>();
   @Output() verFichaFactura = new EventEmitter<any>();
   @Output() asignarConcepto = new EventEmitter<any>();
+  @Output() asignarCentroCosto = new EventEmitter<any>();
   @Output() agregar = new EventEmitter<void>();
   @Output() cargueInterno = new EventEmitter<void>();
   @Output() editar = new EventEmitter<any>();
@@ -443,14 +447,39 @@ export class DataTableComponent implements OnInit, AfterViewInit, OnChanges, OnD
     this.asignarConcepto.emit(row);
   }
 
+  onAsignarCentroCosto(row: any): void {
+    this.asignarCentroCosto.emit(row);
+  }
+
   tieneConcepto(row: any): boolean {
     if (!row) return false;
     const c = row.codigoConcepto ?? row.concepto;
     return c !== null && c !== undefined && String(c).trim() !== '';
   }
 
-  onGestionarFactura(row: any): void {
+  tieneCentroCosto(row: any): boolean {
+    if (!row) return false;
+    return Array.isArray(row.asignacionesCentroCosto) && row.asignacionesCentroCosto.length > 0;
+  }
+
+  gestionarDeshabilitado(row: any): boolean {
+    if (this.requiereConceptoParaGestionar && !this.tieneConcepto(row)) return true;
+    if (this.requiereCentroCostoParaGestionar && !this.tieneCentroCosto(row)) return true;
+    return false;
+  }
+
+  tooltipGestionar(row: any): string {
     if (this.requiereConceptoParaGestionar && !this.tieneConcepto(row)) {
+      return 'Debe asignar un concepto para habilitar la gestión';
+    }
+    if (this.requiereCentroCostoParaGestionar && !this.tieneCentroCosto(row)) {
+      return 'Debe asignar al menos un centro de costo para habilitar la gestión';
+    }
+    return 'Gestionar';
+  }
+
+  onGestionarFactura(row: any): void {
+    if (this.gestionarDeshabilitado(row)) {
       return;
     }
     this.gestionarFactura.emit(row);

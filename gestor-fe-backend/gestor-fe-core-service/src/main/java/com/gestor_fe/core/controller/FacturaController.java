@@ -11,8 +11,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.gestor_fe.core.dto.AsignacionCentroCostoRequestDto;
 import com.gestor_fe.core.dto.FacturaFilterDto;
 import com.gestor_fe.core.dto.GestionDto;
+import com.gestor_fe.core.entity.AsignacionCentroCosto;
 import com.gestor_fe.core.entity.Factura;
 import com.gestor_fe.core.entity.FacturaItem;
 import com.gestor_fe.core.repository.FacturaItemRepository;
@@ -344,5 +346,18 @@ public class FacturaController {
         }
 
         return ResponseEntity.ok(service.asignarConcepto(id, conceptoFinal, usuarioFinal));
+    }
+
+    // 🏢 ASIGNAR UNO O MÁS CENTROS DE COSTOS A FACTURA
+    @GetMapping("/{id}/centros-costo")
+    public ResponseEntity<List<AsignacionCentroCosto>> listarCentrosCosto(@PathVariable("id") Long id) {
+        return ResponseEntity.ok(service.listarCentrosCostoPorFactura(id));
+    }
+
+    @PutMapping("/{id}/centros-costo")
+    public ResponseEntity<Factura> asignarCentrosCosto(
+            @PathVariable("id") Long id,
+            @RequestBody AsignacionCentroCostoRequestDto request) {
+        return ResponseEntity.ok(service.asignarCentrosCosto(id, request));
     }
 }

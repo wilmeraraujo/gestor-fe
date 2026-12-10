@@ -38,6 +38,16 @@ public class CentroCostoController extends GlobalController<CentroCosto, CentroC
 		return ResponseEntity.ok(service.findByDescripcion(desc));
 	}
 
+	@GetMapping("/activos")
+	public ResponseEntity<?> listActivos() {
+		return ResponseEntity.ok(service.findAllActivos());
+	}
+
+	@GetMapping("/nit/{nit}")
+	public ResponseEntity<?> listActivosByNit(@PathVariable String nit) {
+		return ResponseEntity.ok(service.findActivosByNit(nit));
+	}
+
 	@GetMapping("/paginable/activos")
 	public ResponseEntity<?> listAll(Pageable pageable) {
 
