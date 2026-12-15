@@ -80,8 +80,9 @@ export class GestionInicialComponent extends CommonListarComponent<Factura, Fact
     { field: 'razonSocialEmisor', header: 'Razón Social' },
     { field: 'numeroFactura', header: 'No. Factura' },
     { field: 'valorTotal', header: 'Valor Total' },
-    { field: 'centrosCostoTexto', header: 'Centro de Costo' },
     { field: 'fechaEmision', header: 'Fecha Emisión' },
+    { field: 'pila', header: 'PILA', editableType: 'text', placeholder: 'Ingresar PILA...', maxLength: 100 },
+    { field: 'anioMesPila', header: 'Año-Mes PILA', editableType: 'month', filterPlaceholder: 'YYYY-MM' },
     { field: 'cufe', header: 'CUFE' },
     { field: 'faseNombre', header: 'Fase' },
     { field: 'observacion', header: 'Observación' }
@@ -124,8 +125,8 @@ export class GestionInicialComponent extends CommonListarComponent<Factura, Fact
 
     // Habilita el rol para administradores globales o gestores de Fase 1
     this.esGestorF1 = this.loginService.isAdmin ||
-                      this.loginService.isGAdmin ||
-                      this.loginService.isGFaseUno;
+      this.loginService.isGAdmin ||
+      this.loginService.isGFaseUno;
   }
 
   /**
@@ -160,6 +161,8 @@ export class GestionInicialComponent extends CommonListarComponent<Factura, Fact
       razonSocialEmisor: filtrosColumnas['razonSocialEmisor'] || null,
       cufe: filtrosColumnas['cufe'] || null,
       estado: filtrosColumnas['estado'] || null,
+      pila: filtrosColumnas['pila'] || null,
+      anioMesPila: filtrosColumnas['anioMesPila'] || null,
       observacion: filtrosColumnas['observacion'] || null,
       textoBusquedaGlobal: this.filtrosActivos.textoBusquedaGlobal || null
     };
@@ -203,18 +206,89 @@ export class GestionInicialComponent extends CommonListarComponent<Factura, Fact
   }
 
   private mapearFaseNombre(facturas: Factura[]): any[] {
-    return (facturas || []).map(f => {
-      const asignaciones = f.asignacionesCentroCosto || [];
-      const centrosCostoTexto = asignaciones.length > 0
-        ? asignaciones.map(a => `${a.codigoCentroCosto} (${Number(a.porcentaje)}%)`).join(', ')
-        : 'Sin asignar';
+    return (facturas || []).map(f => ({
+      ...f,
+      faseNombre: this.mapaFases[f.faseId] || `Fase ${f.faseId}`,
+      _pilaOriginal: f.pila || '',
+      _anioMesPilaOriginal: f.anioMesPila || ''
+    }));
+  }
 
-      return {
-        ...f,
-        faseNombre: this.mapaFases[f.faseId] || `Fase ${f.faseId}`,
-        centrosCostoTexto
-      };
-    });
+  onCeldaEditada(event: { row: any; field: string; value: any }): void {
+    const row = event?.row;
+    const field = event?.field;
+    if (!this.esGestorF1 || !row?.id) return;
+
+    if (field === 'pila') {
+      if (row._guardando_pila) return;
+      const nuevoValor = String(event.value ?? '').trim();
+      const original = String(row._pilaOriginal ?? '').trim();
+
+      if (nuevoValor === original) {
+        row.pila = original || null;
+        return;
+      }
+
+      row._guardando_pila = true;
+      this.service.actualizarPila(row.id, {
+        pila: nuevoValor || null,
+        usuario: this.usuarioActivo || 'SISTEMA'
+      }).subscribe({
+        next: (actualizada: Factura) => {
+          row.pila = actualizada.pila ?? null;
+          row._pilaOriginal = actualizada.pila || '';
+          row._guardando_pila = false;
+          if (this.facturaSeleccionada && this.facturaSeleccionada.id === row.id) {
+            this.facturaSeleccionada.pila = row.pila;
+          }
+          this.alertService.toastExito('PILA guardada');
+        },
+        error: (err) => {
+          row.pila = row._pilaOriginal || null;
+          row._guardando_pila = false;
+          this.alertService.error(err?.error?.message || 'No se pudo guardar el campo PILA.');
+        }
+      });
+      return;
+    }
+
+    if (field === 'anioMesPila') {
+      if (row._guardando_anioMesPila) return;
+      const nuevoValor = String(event.value ?? '').trim();
+      const original = String(row._anioMesPilaOriginal ?? '').trim();
+
+      if (nuevoValor === original) {
+        row.anioMesPila = original || null;
+        return;
+      }
+
+      if (nuevoValor !== '' && !/^\d{4}-(0[1-9]|1[0-2])$/.test(nuevoValor)) {
+        row.anioMesPila = original || null;
+        this.alertService.toastAdvertencia('Seleccione un Año-Mes PILA válido.');
+        return;
+      }
+
+      row._guardando_anioMesPila = true;
+      this.service.actualizarPila(row.id, {
+        anioMesPila: nuevoValor || null,
+        usuario: this.usuarioActivo || 'SISTEMA'
+      }).subscribe({
+        next: (actualizada: Factura) => {
+          row.anioMesPila = actualizada.anioMesPila ?? null;
+          row._anioMesPilaOriginal = actualizada.anioMesPila || '';
+          row._guardando_anioMesPila = false;
+          if (this.facturaSeleccionada && this.facturaSeleccionada.id === row.id) {
+            this.facturaSeleccionada.anioMesPila = row.anioMesPila;
+          }
+          this.alertService.toastExito('Año-Mes PILA guardado');
+        },
+        error: (err) => {
+          row.anioMesPila = row._anioMesPilaOriginal || null;
+          row._guardando_anioMesPila = false;
+          this.alertService.error(err?.error?.message || 'No se pudo guardar el campo Año-Mes PILA.');
+        }
+      });
+    }
   }
 
   tieneCentroCosto(row: any): boolean {

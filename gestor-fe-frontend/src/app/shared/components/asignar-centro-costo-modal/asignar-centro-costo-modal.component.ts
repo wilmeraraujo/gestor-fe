@@ -50,8 +50,6 @@ export class AsignarCentroCostoModalComponent implements OnInit {
   valorTotalFactura: number = 0;
 
   centrosPorNit: CentroCosto[] = [];
-  todosCentros: CentroCosto[] = [];
-  mostrarTodos: boolean = false;
   filtroTexto: string = '';
 
   filas: FilaCentroCosto[] = [];
@@ -83,18 +81,11 @@ export class AsignarCentroCostoModalComponent implements OnInit {
 
     forkJoin({
       asignados: this.facturaService.listarCentrosCosto(this.factura.id),
-      activos: this.centroCostoService.listarActivos()
+      centrosNit: this.centroCostoService.listarPorNit(nit)
     }).subscribe({
-      next: ({ asignados, activos }) => {
-        const listaActivos = (activos || []).filter(c => c && !c.deletedAt);
-        this.todosCentros = listaActivos;
-        this.centrosPorNit = nit
-          ? listaActivos.filter(c => String(c.nit || '').trim().toLowerCase() === nit.toLowerCase())
-          : listaActivos;
-
-        if (this.centrosPorNit.length === 0 && this.todosCentros.length > 0) {
-          this.mostrarTodos = true;
-        }
+      next: ({ asignados, centrosNit }) => {
+        const listaActivos = (centrosNit || []).filter(c => c && !c.deletedAt);
+        this.centrosPorNit = listaActivos;
 
         if (asignados && asignados.length > 0) {
           this.filas = asignados.map(a => ({
@@ -122,39 +113,35 @@ export class AsignarCentroCostoModalComponent implements OnInit {
   }
 
   get catalogoDisponible(): CentroCosto[] {
-    const base = this.mostrarTodos ? this.todosCentros : this.centrosPorNit;
     const term = (this.filtroTexto || '').trim().toLowerCase();
     if (!term) {
-      return base;
+      return this.centrosPorNit;
     }
-    return base.filter(c =>
+    return this.centrosPorNit.filter(c =>
       (c.codigo && c.codigo.toLowerCase().includes(term)) ||
-      (c.descripcion && c.descripcion.toLowerCase().includes(term)) ||
-      (c.nit && c.nit.toLowerCase().includes(term))
+      (c.descripcion && c.descripcion.toLowerCase().includes(term))
     );
   }
 
   opcionesParaFila(index: number): CentroCosto[] {
-    const base = this.catalogoDisponible;
-    const seleccionadoActual = this.filas[index]?.centroCostoId;
-    if (seleccionadoActual && !base.some(c => c.id === seleccionadoActual)) {
-      const encontrado = this.todosCentros.find(c => c.id === seleccionadoActual);
-      if (encontrado) {
-        return [encontrado, ...base];
-      }
-    }
-    return base;
+    return this.catalogoDisponible;
+  }
+
+  get puedeAgregarMasFilas(): boolean {
+    return this.centrosPorNit.length > this.filas.length;
   }
 
   estaUsadoEnOtraFila(centroCostoId: number, currentIndex: number): boolean {
-    return this.filas.some((f, idx) => idx !== currentIndex && f.centroCostoId === centroCostoId);
+    return this.filas.some((f, idx) =>
+      idx !== currentIndex && f.centroCostoId !== null && Number(f.centroCostoId) === Number(centroCostoId)
+    );
   }
 
   onSeleccionarCentro(index: number, centroCostoId: number | null): void {
     const fila = this.filas[index];
     if (!fila) return;
     fila.centroCostoId = centroCostoId ? Number(centroCostoId) : null;
-    const encontrado = this.todosCentros.find(c => c.id === fila.centroCostoId);
+    const encontrado = this.centrosPorNit.find(c => Number(c.id) === Number(fila.centroCostoId));
     if (encontrado) {
       fila.nit = encontrado.nit || this.factura.nit;
       fila.codigoCentroCosto = encontrado.codigo;

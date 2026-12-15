@@ -166,6 +166,14 @@
         <span class="chip-label">No. Causación</span>
         <span class="chip-value text-primary fw-bold">{{ factura.numeroCausacion }}</span>
       </div>
+      <div class="chip-item" *ngIf="factura.pila">
+        <span class="chip-label">PILA</span>
+        <span class="chip-value fw-bold">{{ factura.pila }}</span>
+      </div>
+      <div class="chip-item" *ngIf="factura.anioMesPila">
+        <span class="chip-label">Año-Mes PILA</span>
+        <span class="chip-value fw-bold">{{ factura.anioMesPila }}</span>
+      </div>
     </div>
 
     <!-- CUFE BAR -->
@@ -240,6 +248,70 @@
           <span class="fw-bold d-block text-navy">Observaciones / Notas DIAN:</span>
           <p class="m-0 text-muted notes-text">{{ factura.notas }}</p>
         </div>
+      </div>
+    </div>
+
+    <!-- 🏢 CENTROS DE COSTO ASIGNADOS -->
+    <div class="d-flex justify-content-between align-items-center mt-3 mb-2">
+      <div class="section-title m-0">
+        <mat-icon class="icon-institucional">account_balance</mat-icon>
+        <span>Centros de Costo Asignados</span>
+      </div>
+      <span class="badge-items-count">{{ centrosCosto.length }} {{ centrosCosto.length === 1 ? 'centro' : 'centros' }}</span>
+    </div>
+
+    <div class="table-items-wrapper mb-3">
+      <table mat-table [dataSource]="centrosCosto" class="table-items w-100" *ngIf="centrosCosto && centrosCosto.length > 0">
+
+        <!-- Columna Código -->
+        <ng-container matColumnDef="codigoCentroCosto">
+          <th mat-header-cell *matHeaderCellDef class="col-sm">Código</th>
+          <td mat-cell *matCellDef="let cc" class="fw-semibold text-navy">
+            <code>{{ cc.codigoCentroCosto || 'N/A' }}</code>
+          </td>
+          <td mat-footer-cell *matFooterCellDef class="fw-bold text-navy">Total</td>
+        </ng-container>
+
+        <!-- Columna Descripción -->
+        <ng-container matColumnDef="descripcionCentroCosto">
+          <th mat-header-cell *matHeaderCellDef>Descripción</th>
+          <td mat-cell *matCellDef="let cc" class="fw-medium text-dark">
+            {{ cc.descripcionCentroCosto || 'Sin descripción' }}
+          </td>
+          <td mat-footer-cell *matFooterCellDef></td>
+        </ng-container>
+
+        <!-- Columna Porcentaje -->
+        <ng-container matColumnDef="porcentaje">
+          <th mat-header-cell *matHeaderCellDef class="text-end col-sm">Porcentaje</th>
+          <td mat-cell *matCellDef="let cc" class="text-end fw-semibold">
+            {{ (cc.porcentaje || 0) | number:'1.0-2' }}%
+          </td>
+          <td mat-footer-cell *matFooterCellDef class="text-end fw-bold text-navy">
+            {{ totalPorcentajeCentrosCosto | number:'1.0-2' }}%
+          </td>
+        </ng-container>
+
+        <!-- Columna Valor -->
+        <ng-container matColumnDef="valor">
+          <th mat-header-cell *matHeaderCellDef class="text-end col-sm">Valor Asignado</th>
+          <td mat-cell *matCellDef="let cc" class="text-end fw-bold text-dark">
+            {{ (cc.valor || 0) | currency:'COP':'$':'1.0-2' }}
+          </td>
+          <td mat-footer-cell *matFooterCellDef class="text-end fw-bold text-institucional">
+            {{ totalValorCentrosCosto | currency:'COP':'$':'1.0-2' }}
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columnasCentrosCosto" class="table-items-header"></tr>
+        <tr mat-row *matRowDef="let row; columns: columnasCentrosCosto;" class="table-items-row"></tr>
+        <tr mat-footer-row *matFooterRowDef="columnasCentrosCosto" class="table-items-footer"></tr>
+      </table>
+
+      <!-- MENSAJE VACÍO SI NO HAY CENTROS DE COSTO -->
+      <div *ngIf="!cargando && (!centrosCosto || centrosCosto.length === 0)" class="empty-items-alert text-center p-3">
+        <mat-icon class="empty-icon text-muted">account_balance</mat-icon>
+        <p class="m-0 text-muted fw-semibold">Esta factura aún no tiene centros de costo asignados.</p>
       </div>
     </div>
 

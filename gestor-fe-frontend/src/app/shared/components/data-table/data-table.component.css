@@ -1041,3 +1041,58 @@
   line-height: 1.35;
   word-break: break-word;
 }
+
+/* =====================================
+   ✏️ CELDAS EDITABLES EN LÍNEA
+   ===================================== */
+.inline-cell-wrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.inline-cell-input {
+  width: 135px;
+  min-width: 120px;
+  height: 32px;
+  padding: 4px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #1e293b;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.inline-cell-input:hover:not(:disabled) {
+  border-color: #1DA6BA;
+}
+
+.inline-cell-input:focus:not(:disabled) {
+  border-color: #1DA6BA;
+  background-color: #f0fafd;
+  box-shadow: 0 0 0 3px rgba(29, 166, 186, 0.18);
+}
+
+.inline-cell-input:disabled {
+  background-color: #f1f5f9;
+  color: #94a3b8;
+  cursor: wait;
+}
+
+.inline-cell-month {
+  width: 148px;
+  min-width: 148px;
+}
+
+.inline-saving-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid #cbd5e1;
+  border-top-color: #1DA6BA;
+  border-radius: 50%;
+  animation: spinFilterSpinner 0.6s linear infinite;
+  display: inline-block;
+  flex-shrink: 0;
+}

@@ -335,4 +335,15 @@ export class FacturaService extends CommonService<Factura> {
       { headers: this.cabeceras }
     );
   }
+
+  public actualizarPila(
+    facturaId: number,
+    payload: { pila?: string | null; anioMesPila?: string | null; usuario: string }
+  ): Observable<Factura> {
+    return this.http.put<Factura>(
+      `${this.endPointBase}/${facturaId}/pila`,
+      payload,
+      { headers: this.cabeceras }
+    );
+  }
 }

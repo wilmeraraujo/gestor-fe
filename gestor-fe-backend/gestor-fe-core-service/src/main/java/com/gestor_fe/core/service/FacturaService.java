@@ -28,6 +28,7 @@ public interface FacturaService {
     Factura procesarCausacionFase2(Long id, String codigoTipoRegistroContable, String numeroCausacion, String usuario, MultipartFile archivoCausacion);
     Factura procesarPagoFase4(Long id, String codigoTipoRegistroContable, String numeroCausacion, String usuario, MultipartFile soporteTb, MultipartFile comprobantePago);
     Factura asignarConcepto(Long id, String codigoConcepto, String usuario);
+    Factura actualizarPila(Long id, boolean actualizarPila, String pila, boolean actualizarAnioMesPila, String anioMesPila, String usuario);
     List<AsignacionCentroCosto> listarCentrosCostoPorFactura(Long facturaId);
     Factura asignarCentrosCosto(Long facturaId, AsignacionCentroCostoRequestDto request);
 

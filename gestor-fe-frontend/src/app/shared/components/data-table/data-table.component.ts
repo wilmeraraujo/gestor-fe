@@ -76,8 +76,10 @@ export class DataTableComponent implements OnInit, AfterViewInit, OnChanges, OnD
   @Input() mostrarProbarConexion: boolean = false;
   @Input() mostrarSincronizar: boolean = false;
   @Input() mostrarHistorialCorreo: boolean = false;
+  @Input() permitirEdicionEnLinea: boolean = true;
 
   @Output() filtrosChange = new EventEmitter<{ [key: string]: string }>();
+  @Output() celdaEditada = new EventEmitter<{ row: any; field: string; value: any }>();
   @Output() verHistorial = new EventEmitter<any>();
   @Output() verFichaFactura = new EventEmitter<any>();
   @Output() asignarConcepto = new EventEmitter<any>();
@@ -483,6 +485,25 @@ export class DataTableComponent implements OnInit, AfterViewInit, OnChanges, OnD
       return;
     }
     this.gestionarFactura.emit(row);
+  }
+
+  puedeEditarCelda(row: any, col: any): boolean {
+    if (!row || !col?.editableType || !this.permitirEdicionEnLinea || col.editable === false) {
+      return false;
+    }
+    const estado = String(row.estado || row.estadoNombre || '').trim().toUpperCase();
+    return estado !== 'ANULADO' && estado !== 'PROCESANDO';
+  }
+
+  onCeldaInlineCommit(row: any, col: any): void {
+    if (!this.puedeEditarCelda(row, col)) {
+      return;
+    }
+    this.celdaEditada.emit({
+      row,
+      field: col.field,
+      value: row[col.field]
+    });
   }
 
   onVerHistorial(row: any): void {

@@ -25,8 +25,8 @@
           </button>
 
           <!-- 🏢 BOTÓN CARGUE INTERNO (CON MOVIMIENTO) -->
-          <button *ngIf="mostrarCargueInterno" type="button" class="btn-icon-theme btn-cargue-interno" (click)="cargueInterno.emit()"
-            [matTooltip]="tooltipCargueInterno">
+          <button *ngIf="mostrarCargueInterno" type="button" class="btn-icon-theme btn-cargue-interno"
+            (click)="cargueInterno.emit()" [matTooltip]="tooltipCargueInterno">
             <mat-icon>{{ iconoCargueInterno }}</mat-icon>
             <span>{{ textoBotonCargueInterno }}</span>
           </button>
@@ -94,7 +94,8 @@
           <th mat-header-cell *matHeaderCellDef [class.col-id-cell]="col.field === 'id'">
             {{ col.header }}
           </th>
-          <td mat-cell *matCellDef="let row" [class.text-nowrap]="!col.wrap" [class.text-wrap-cell]="col.wrap" [class.col-id-cell]="col.field === 'id'">
+          <td mat-cell *matCellDef="let row" [class.text-nowrap]="!col.wrap" [class.text-wrap-cell]="col.wrap"
+            [class.col-id-cell]="col.field === 'id'">
 
             <!-- 🏷️ BADGES DE ESTADO (ACTIVO/INACTIVO BASADO EN DELETEDAT O PROCESAMIENTO) -->
             <ng-container
@@ -121,8 +122,26 @@
             </ng-template>
 
             <ng-template #celdaTextoNormal>
-              <span class="celda-valor">{{ col.field === 'procesoId' ? (row['procesoNombre'] || row['procesoId']) :
-                row[col.field] }}</span>
+              <ng-container *ngIf="puedeEditarCelda(row, col); else celdaSoloLectura">
+                <div class="inline-cell-wrapper" (click)="$event.stopPropagation()">
+                  <input *ngIf="col.editableType === 'text'" type="text" class="inline-cell-input"
+                    [(ngModel)]="row[col.field]" [attr.maxlength]="col.maxLength || 100"
+                    [placeholder]="col.placeholder || 'Ingresar...'" [disabled]="row['_guardando_' + col.field]"
+                    (keydown.enter)="$any($event.target).blur()" (blur)="onCeldaInlineCommit(row, col)" />
+
+                  <input *ngIf="col.editableType === 'month'" type="month" class="inline-cell-input inline-cell-month"
+                    [(ngModel)]="row[col.field]" [disabled]="row['_guardando_' + col.field]"
+                    (change)="onCeldaInlineCommit(row, col)" (blur)="onCeldaInlineCommit(row, col)" />
+
+                  <span *ngIf="row['_guardando_' + col.field]" class="inline-saving-spinner"
+                    title="Guardando..."></span>
+                </div>
+              </ng-container>
+
+              <ng-template #celdaSoloLectura>
+                <span class="celda-valor">{{ col.field === 'procesoId' ? (row['procesoNombre'] || row['procesoId']) :
+                  row[col.field] }}</span>
+              </ng-template>
             </ng-template>
 
           </td>
@@ -157,10 +176,8 @@
 
               <!-- 🧾 GESTIONAR FACTURA (OCULTO EN ANULADO, RECHAZADO, PROCESANDO) -->
               <button *ngIf="puedeGestionarFactura(row)" mat-icon-button class="btn-action btn-action-invoice"
-                [disabled]="gestionarDeshabilitado(row)"
-                [class.btn-action-disabled]="gestionarDeshabilitado(row)"
-                (click)="onGestionarFactura(row)"
-                [matTooltip]="tooltipGestionar(row)">
+                [disabled]="gestionarDeshabilitado(row)" [class.btn-action-disabled]="gestionarDeshabilitado(row)"
+                (click)="onGestionarFactura(row)" [matTooltip]="tooltipGestionar(row)">
                 <mat-icon>receipt_long</mat-icon>
               </button>
 
@@ -187,8 +204,7 @@
 
               <!-- 📋 VER FICHA / ÍTEMS DE FACTURA -->
               <button *ngIf="mostrarFichaFactura && row.estadoNombre !== 'PROCESANDO'" mat-icon-button
-                class="btn-action btn-action-ficha" (click)="onVerFichaFactura(row)"
-                [matTooltip]="tooltipFichaFactura">
+                class="btn-action btn-action-ficha" (click)="onVerFichaFactura(row)" [matTooltip]="tooltipFichaFactura">
                 <mat-icon>list_alt</mat-icon>
               </button>
 
@@ -272,7 +288,7 @@
 
                 <ng-template #inputFiltroTexto>
                   <input matInput [(ngModel)]="filtrosPorColumna[col.field]" (input)="aplicarFiltrosColumnas(col.field)"
-                    placeholder="Filtrar..." />
+                    [placeholder]="col.filterPlaceholder || 'Filtrar...'" />
                 </ng-template>
 
               </mat-form-field>

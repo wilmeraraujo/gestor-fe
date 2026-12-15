@@ -34,8 +34,10 @@
           [mostrarDetalle]="true"
           [mostrarGestionarFactura]="esGestorF1"
           [requiereCentroCostoParaGestionar]="true"
+          [permitirEdicionEnLinea]="esGestorF1"
 
           (filtrosChange)="onFiltrosChange($event)"
+          (celdaEditada)="onCeldaEditada($event)"
           (paginar)="paginar($event)"
           (verFichaFactura)="abrirFichaFactura($event)"
           (asignarCentroCosto)="abrirModalCentroCosto($event)"

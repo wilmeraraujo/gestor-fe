@@ -44,18 +44,13 @@
           <input
             type="text"
             [(ngModel)]="filtroTexto"
-            placeholder="Filtrar lista de centros de costo (código, descripción o NIT)..." />
+            placeholder="Filtrar centros de costo del NIT {{ factura.nit }} (código o descripción)..." />
           <button *ngIf="filtroTexto" type="button" class="btn-clear-search" (click)="filtroTexto = ''">
             <mat-icon>close</mat-icon>
           </button>
         </div>
 
         <div class="d-flex align-items-center gap-2 flex-wrap">
-          <label class="toggle-all-cc" *ngIf="todosCentros.length > centrosPorNit.length">
-            <input type="checkbox" [(ngModel)]="mostrarTodos" />
-            <span>Mostrar todos los NIT ({{ todosCentros.length }})</span>
-          </label>
-
           <button
             type="button"
             class="btn btn-outline-secondary btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-1"
@@ -68,6 +63,8 @@
           <button
             type="button"
             class="btn btn-primary btn-sm rounded-pill px-3 d-inline-flex align-items-center gap-1 btn-add-cc"
+            [disabled]="!puedeAgregarMasFilas"
+            [matTooltip]="puedeAgregarMasFilas ? 'Agregar otro centro de costo' : 'Todos los centros de costo del NIT ' + factura.nit + ' ya están agregados (' + centrosPorNit.length + ')'"
             (click)="agregarCentroCosto()">
             <mat-icon style="font-size: 17px; width: 17px; height: 17px;">add</mat-icon>
             Agregar centro de costo
@@ -75,9 +72,13 @@
         </div>
       </div>
 
-      <div *ngIf="catalogoDisponible.length === 0" class="alert alert-warning rounded-4 mb-3">
-        No hay centros de costo activos registrados para este filtro. Verifique el módulo
-        <strong>Administración → Centro de costo</strong>.
+      <div *ngIf="centrosPorNit.length === 0" class="alert alert-warning rounded-4 mb-3">
+        No hay centros de costo activos registrados para el NIT <strong>{{ factura.nit }}</strong>.
+        Créalos primero en <strong>Administración → Centro de costo</strong>.
+      </div>
+
+      <div *ngIf="centrosPorNit.length > 0 && catalogoDisponible.length === 0" class="alert alert-info rounded-4 mb-3">
+        No se encontraron centros de costo que coincidan con "{{ filtroTexto }}".
       </div>
 
       <!-- TABLA DE DISTRIBUCIÓN -->
@@ -106,7 +107,7 @@
                     *ngFor="let cc of opcionesParaFila(i)"
                     [ngValue]="cc.id"
                     [disabled]="estaUsadoEnOtraFila(cc.id, i)">
-                    {{ cc.codigo }} - {{ cc.descripcion }}{{ mostrarTodos ? ' (NIT: ' + cc.nit + ')' : '' }}
+                    {{ cc.codigo }} - {{ cc.descripcion }}
                   </option>
                 </select>
               </td>

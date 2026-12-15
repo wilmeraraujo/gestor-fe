@@ -219,6 +219,12 @@ public class Factura {
     @Column(name = "codigo_concepto", length = 50)
     private String codigoConcepto;
 
+    @Column(name = "pila", length = 100)
+    private String pila;
+
+    @Column(name = "anio_mes_pila", length = 7)
+    private String anioMesPila;
+
     @Column(name = "fecha_emision")
     private LocalDate fechaEmision;
     
@@ -292,7 +298,7 @@ public class Factura {
     // =========================================================================
     // 🏢 RELACIÓN 4: Asignación de Centros de Costos
     // =========================================================================
-    @OneToMany(mappedBy = "factura", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "factura", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     @ToString.Exclude
     @OrderBy("id ASC")
     @SQLRestriction("deleted_at IS NULL")

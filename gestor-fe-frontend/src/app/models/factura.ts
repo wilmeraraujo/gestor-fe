@@ -77,6 +77,8 @@ export interface Factura {
   origen?: string;
   numeroCausacion?: string;
   codigoConcepto?: string;
+  pila?: string | null;
+  anioMesPila?: string | null;
   
   createdAt: Date | string;
   deletedAt?: Date | string | null;

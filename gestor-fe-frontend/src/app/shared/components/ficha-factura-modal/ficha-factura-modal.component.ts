@@ -7,8 +7,11 @@ import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDividerModule } from '@angular/material/divider';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { Factura } from '../../../models/factura';
 import { FacturaItem } from '../../../models/factura-item';
+import { AsignacionCentroCosto } from '../../../models/asignacion-centro-costo';
 import { FacturaService } from '../../../services/factura.service';
 import { MedioPagoService } from '../../../services/medio-pago.service';
 import { TipoDocumentoDianService } from '../../../services/tipo-documento-dian.service';
@@ -53,6 +56,7 @@ export class FichaFacturaModalComponent implements OnInit {
 
   factura!: Factura;
   items: FacturaItem[] = [];
+  centrosCosto: AsignacionCentroCosto[] = [];
   cargando: boolean = true;
   cufeCopiado: boolean = false;
 
@@ -76,6 +80,13 @@ export class FichaFacturaModalComponent implements OnInit {
     'total'
   ];
 
+  columnasCentrosCosto: string[] = [
+    'codigoCentroCosto',
+    'descripcionCentroCosto',
+    'porcentaje',
+    'valor'
+  ];
+
   constructor(
     public dialogRef: MatDialogRef<FichaFacturaModalComponent>,
     @Inject(MAT_DIALOG_DATA) public data: FichaFacturaDialogData,
@@ -95,6 +106,7 @@ export class FichaFacturaModalComponent implements OnInit {
 
     if (this.data.factura) {
       this.factura = { ...this.data.factura };
+      this.centrosCosto = [...(this.data.factura.asignacionesCentroCosto || [])];
     }
 
     const id = this.data.facturaId || (this.data.factura ? this.data.factura.id : null);
@@ -219,21 +231,28 @@ export class FichaFacturaModalComponent implements OnInit {
       next: (f: Factura) => {
         if (f) {
           this.factura = { ...this.factura, ...f };
-        }
-        // Consultamos la lista de ítems de la factura
-        this.facturaService.obtenerItems(id).subscribe({
-          next: (items: FacturaItem[]) => {
-            this.items = items || [];
-            this.cargando = false;
-          },
-          error: (err) => {
-            console.warn('No fue posible cargar los ítems de la factura:', err);
-            // Si la entidad factura ya traía items en memoria
-            if (this.factura && this.factura.items) {
-              this.items = this.factura.items;
-            }
-            this.cargando = false;
+          if (Array.isArray(f.asignacionesCentroCosto)) {
+            this.centrosCosto = [...f.asignacionesCentroCosto];
           }
+        }
+        // Consultamos en paralelo los ítems y los centros de costo asignados
+        forkJoin({
+          items: this.facturaService.obtenerItems(id).pipe(
+            catchError(err => {
+              console.warn('No fue posible cargar los ítems de la factura:', err);
+              return of(this.factura?.items || []);
+            })
+          ),
+          centrosCosto: this.facturaService.listarCentrosCosto(id).pipe(
+            catchError(err => {
+              console.warn('No fue posible cargar los centros de costo de la factura:', err);
+              return of(this.factura?.asignacionesCentroCosto || this.centrosCosto || []);
+            })
+          )
+        }).subscribe(({ items, centrosCosto }) => {
+          this.items = items || [];
+          this.centrosCosto = centrosCosto || [];
+          this.cargando = false;
         });
       },
       error: (err) => {
@@ -414,6 +433,14 @@ export class FichaFacturaModalComponent implements OnInit {
     const retenciones = this.factura.totalRetenciones || 
       ((this.factura.valorRetefuente || 0) + (this.factura.valorReteica || 0) + (this.factura.valorReteiva || 0));
     return total - retenciones;
+  }
+
+  get totalPorcentajeCentrosCosto(): number {
+    return (this.centrosCosto || []).reduce((acc, c) => acc + (Number(c.porcentaje) || 0), 0);
+  }
+
+  get totalValorCentrosCosto(): number {
+    return (this.centrosCosto || []).reduce((acc, c) => acc + (Number(c.valor) || 0), 0);
   }
 
   cerrar(): void {

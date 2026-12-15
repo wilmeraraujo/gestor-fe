@@ -360,4 +360,21 @@ public class FacturaController {
             @RequestBody AsignacionCentroCostoRequestDto request) {
         return ResponseEntity.ok(service.asignarCentrosCosto(id, request));
     }
+
+    // 📌 ACTUALIZAR PILA Y AÑO-MES PILA EN LÍNEA
+    @PutMapping("/{id}/pila")
+    public ResponseEntity<Factura> actualizarPila(
+            @PathVariable("id") Long id,
+            @RequestBody java.util.Map<String, String> body) {
+
+        boolean actualizarPila = body != null && body.containsKey("pila");
+        boolean actualizarAnioMesPila = body != null && body.containsKey("anioMesPila");
+        String pila = actualizarPila ? body.get("pila") : null;
+        String anioMesPila = actualizarAnioMesPila ? body.get("anioMesPila") : null;
+        String usuario = body != null ? body.get("usuario") : null;
+
+        return ResponseEntity.ok(
+                service.actualizarPila(id, actualizarPila, pila, actualizarAnioMesPila, anioMesPila, usuario)
+        );
+    }
 }

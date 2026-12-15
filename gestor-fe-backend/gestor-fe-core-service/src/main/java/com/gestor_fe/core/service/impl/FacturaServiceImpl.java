@@ -242,6 +242,14 @@ public class FacturaServiceImpl implements FacturaService {
             predicates.add(cb.like(cb.upper(root.get("codigoConcepto")), "%" + filtro.getCodigoConcepto().trim().toUpperCase() + "%"));
         }
 
+        if (filtro.getPila() != null && !filtro.getPila().isBlank()) {
+            predicates.add(cb.like(cb.upper(root.get("pila")), "%" + filtro.getPila().trim().toUpperCase() + "%"));
+        }
+
+        if (filtro.getAnioMesPila() != null && !filtro.getAnioMesPila().isBlank()) {
+            predicates.add(cb.like(cb.upper(root.get("anioMesPila")), "%" + filtro.getAnioMesPila().trim().toUpperCase() + "%"));
+        }
+
         if (filtro.getCodigoMovimiento() != null && !filtro.getCodigoMovimiento().isBlank()) {
             predicates.add(cb.equal(root.get("codigoMovimiento"), filtro.getCodigoMovimiento()));
         }
@@ -269,7 +277,9 @@ public class FacturaServiceImpl implements FacturaService {
                 cb.like(cb.upper(root.get("numeroFactura")), term),
                 cb.like(cb.upper(root.get("razonSocialEmisor")), term),
                 cb.like(cb.upper(root.get("cufe")), term),
-                cb.like(cb.upper(root.get("numeroCausacion")), term)
+                cb.like(cb.upper(root.get("numeroCausacion")), term),
+                cb.like(cb.upper(root.get("pila")), term),
+                cb.like(cb.upper(root.get("anioMesPila")), term)
             );
             predicates.add(globalSearch);
         }
@@ -1582,6 +1592,73 @@ public class FacturaServiceImpl implements FacturaService {
     }
 
     @Override
+    @Transactional
+    public Factura actualizarPila(
+            Long id,
+            boolean actualizarPila,
+            String pila,
+            boolean actualizarAnioMesPila,
+            String anioMesPila,
+            String usuario) {
+
+        if (!actualizarPila && !actualizarAnioMesPila) {
+            throw new IllegalArgumentException("Debe enviar al menos un campo PILA para actualizar.");
+        }
+
+        Factura factura = repository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("No se encontró la factura con ID: " + id));
+
+        if (factura.getDeletedAt() != null || "ANULADO".equalsIgnoreCase(factura.getEstado())) {
+            throw new IllegalStateException("No es posible modificar datos PILA de una factura anulada.");
+        }
+
+        boolean huboCambios = false;
+        List<String> cambios = new ArrayList<>();
+
+        if (actualizarPila) {
+            String anterior = factura.getPila();
+            String nuevo = (pila != null && !pila.isBlank()) ? pila.trim() : null;
+            if (nuevo != null && nuevo.length() > 100) {
+                throw new IllegalArgumentException("El campo PILA no puede superar 100 caracteres.");
+            }
+            if (!java.util.Objects.equals(anterior, nuevo)) {
+                factura.setPila(nuevo);
+                cambios.add("PILA: [" + (anterior != null ? anterior : "Vacío") + " -> " + (nuevo != null ? nuevo : "Vacío") + "]");
+                huboCambios = true;
+            }
+        }
+
+        if (actualizarAnioMesPila) {
+            String anterior = factura.getAnioMesPila();
+            String nuevo = (anioMesPila != null && !anioMesPila.isBlank()) ? anioMesPila.trim() : null;
+            if (nuevo != null && !nuevo.matches("^\\d{4}-(0[1-9]|1[0-2])$")) {
+                throw new IllegalArgumentException("El campo Año-Mes PILA debe tener formato YYYY-MM.");
+            }
+            if (!java.util.Objects.equals(anterior, nuevo)) {
+                factura.setAnioMesPila(nuevo);
+                cambios.add("Año-Mes PILA: [" + (anterior != null ? anterior : "Vacío") + " -> " + (nuevo != null ? nuevo : "Vacío") + "]");
+                huboCambios = true;
+            }
+        }
+
+        if (!huboCambios) {
+            return factura;
+        }
+
+        Gestion gestion = new Gestion();
+        gestion.setFactura(factura);
+        gestion.setUsuario(usuario != null && !usuario.isBlank() ? usuario.trim() : "SISTEMA");
+        gestion.setAccion("ACTUALIZAR_PILA");
+        gestion.setObservacion("Actualización " + String.join(" | ", cambios));
+        gestion.setFaseId(factura.getFaseId() != null ? factura.getFaseId() : 1L);
+        gestion.setEstadoResultado(factura.getEstado() != null ? factura.getEstado() : "RADICADO");
+        factura.addGestion(gestion);
+
+        LOGGER.info("📌 Factura ID {} actualizada ({})", id, String.join(" | ", cambios));
+        return repository.save(factura);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public List<AsignacionCentroCosto> listarCentrosCostoPorFactura(Long facturaId) {
         return asignacionCentroCostoRepository.findByFacturaIdAndDeletedAtIsNullOrderByIdAsc(facturaId);
@@ -1604,12 +1681,19 @@ public class FacturaServiceImpl implements FacturaService {
         Set<Long> centrosVistos = new HashSet<>();
         BigDecimal sumaPorcentaje = BigDecimal.ZERO;
         BigDecimal sumaValor = BigDecimal.ZERO;
-        List<AsignacionCentroCosto> nuevas = new ArrayList<>();
+        List<AsignacionCentroCosto> itemsValidados = new ArrayList<>();
         List<String> detalleLog = new ArrayList<>();
 
         for (AsignacionCentroCostoItemDto item : request.getAsignaciones()) {
             if (item == null || item.getCentroCostoId() == null) {
                 throw new IllegalArgumentException("Todos los registros deben tener un centro de costo seleccionado.");
+            }
+            if (item.getNit() != null && !item.getNit().isBlank()
+                    && factura.getNit() != null && !factura.getNit().isBlank()
+                    && !item.getNit().trim().equalsIgnoreCase(factura.getNit().trim())) {
+                throw new IllegalArgumentException(
+                        "El centro de costo [" + item.getCodigoCentroCosto() + "] pertenece al NIT [" + item.getNit()
+                                + "] y no corresponde al NIT de la factura [" + factura.getNit() + "].");
             }
             if (!centrosVistos.add(item.getCentroCostoId())) {
                 throw new IllegalArgumentException("No se puede repetir el mismo centro de costo en la factura.");
@@ -1636,8 +1720,7 @@ public class FacturaServiceImpl implements FacturaService {
             ent.setPorcentaje(pct);
             ent.setValor(val);
             ent.setUsuario(usuarioAccion);
-            ent.setUpdatedAt(LocalDateTime.now());
-            nuevas.add(ent);
+            itemsValidados.add(ent);
 
             detalleLog.add(String.format("%s - %s: %s%% ($%s)",
                     ent.getCodigoCentroCosto(),
@@ -1661,10 +1744,53 @@ public class FacturaServiceImpl implements FacturaService {
             }
         }
 
-        factura.getAsignacionesCentroCosto().clear();
-        for (AsignacionCentroCosto ent : nuevas) {
-            factura.addAsignacionCentroCosto(ent);
+        // Comparar contra las asignaciones activas actuales:
+        // - Las que permanecen idénticas se conservan intactas.
+        // - Las quitadas o modificadas se marcan con deleted_at = ahora (borrado lógico).
+        // - Las nuevas o nuevas versiones se insertan con deleted_at = null.
+        LocalDateTime ahora = LocalDateTime.now();
+        List<AsignacionCentroCosto> actualesActivas = asignacionCentroCostoRepository
+                .findByFacturaIdAndDeletedAtIsNullOrderByIdAsc(facturaId);
+        Map<Long, AsignacionCentroCosto> mapaActuales = new LinkedHashMap<>();
+        for (AsignacionCentroCosto actual : actualesActivas) {
+            mapaActuales.put(actual.getCentroCostoId(), actual);
         }
+
+        List<AsignacionCentroCosto> paraInsertar = new ArrayList<>();
+        List<AsignacionCentroCosto> resultadoActivas = new ArrayList<>();
+
+        for (AsignacionCentroCosto candidato : itemsValidados) {
+            AsignacionCentroCosto existente = mapaActuales.get(candidato.getCentroCostoId());
+            boolean sinCambios = existente != null
+                    && existente.getPorcentaje() != null
+                    && existente.getPorcentaje().compareTo(candidato.getPorcentaje()) == 0
+                    && existente.getValor() != null
+                    && existente.getValor().compareTo(candidato.getValor()) == 0;
+
+            if (sinCambios) {
+                mapaActuales.remove(candidato.getCentroCostoId());
+                resultadoActivas.add(existente);
+            } else {
+                paraInsertar.add(candidato);
+            }
+        }
+
+        List<AsignacionCentroCosto> paraInactivar = new ArrayList<>(mapaActuales.values());
+        for (AsignacionCentroCosto inactivar : paraInactivar) {
+            inactivar.setDeletedAt(ahora);
+            inactivar.setUpdatedAt(ahora);
+        }
+        if (!paraInactivar.isEmpty()) {
+            asignacionCentroCostoRepository.saveAll(paraInactivar);
+        }
+
+        if (!paraInsertar.isEmpty()) {
+            List<AsignacionCentroCosto> insertadas = asignacionCentroCostoRepository.saveAll(paraInsertar);
+            resultadoActivas.addAll(insertadas);
+        }
+
+        factura.getAsignacionesCentroCosto().clear();
+        factura.getAsignacionesCentroCosto().addAll(resultadoActivas);
 
         Gestion gestion = new Gestion();
         gestion.setFactura(factura);
@@ -1675,7 +1801,8 @@ public class FacturaServiceImpl implements FacturaService {
         gestion.setEstadoResultado(factura.getEstado() != null ? factura.getEstado() : "RADICADO");
         factura.addGestion(gestion);
 
-        LOGGER.info("🏢 Factura ID {} asignada con {} centro(s) de costo", facturaId, nuevas.size());
+        LOGGER.info("🏢 Factura ID {} actualizada: {} activas, {} nuevas, {} inactivadas (deleted_at)",
+                facturaId, resultadoActivas.size(), paraInsertar.size(), paraInactivar.size());
         return repository.save(factura);
     }
 }

@@ -446,6 +446,13 @@
   background-color: #f0fdfa !important;
 }
 
+.table-items-footer td {
+  background: #f8fafc !important;
+  padding: 10px 14px !important;
+  font-size: 0.85rem !important;
+  border-top: 2px solid #cbd5e1 !important;
+}
+
 .item-desc-cell {
   max-width: 320px;
   line-height: 1.35;
