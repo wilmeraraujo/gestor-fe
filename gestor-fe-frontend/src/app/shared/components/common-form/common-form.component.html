@@ -142,11 +142,25 @@
         <input
           type="file"
           class="form-control rounded-4"
+          [class.is-invalid]="!!fileErrors[campo.name]"
+          [class.is-valid]="!!fileValidMessages[campo.name] && !fileErrors[campo.name]"
           [accept]="campo.accept || '*/*'"
           (change)="onFileChange($event, campo.name)" />
         <small class="text-muted d-block mt-1" *ngIf="campo.hint">
           {{ campo.hint }}
         </small>
+        <div
+          *ngIf="fileErrors[campo.name]"
+          class="alert alert-danger py-2 px-3 mt-2 mb-0 small rounded-3 d-flex align-items-start gap-2">
+          <mat-icon style="font-size: 18px; width: 18px; height: 18px; flex-shrink: 0;">error_outline</mat-icon>
+          <span>{{ fileErrors[campo.name] }}</span>
+        </div>
+        <div
+          *ngIf="!fileErrors[campo.name] && fileValidMessages[campo.name]"
+          class="alert alert-success py-2 px-3 mt-2 mb-0 small rounded-3 d-flex align-items-center gap-2">
+          <mat-icon style="font-size: 18px; width: 18px; height: 18px; flex-shrink: 0;">check_circle</mat-icon>
+          <span>{{ fileValidMessages[campo.name] }}</span>
+        </div>
       </div>
 
       <!-- VALIDACIÓN -->
@@ -155,7 +169,7 @@
       </small>
       <small
         class="text-danger mt-1 d-block"
-        *ngIf="form.get(campo.name)?.invalid && form.get(campo.name)?.touched">
+        *ngIf="form.get(campo.name)?.invalid && form.get(campo.name)?.touched && !fileErrors[campo.name]">
         Campo obligatorio
       </small>
 

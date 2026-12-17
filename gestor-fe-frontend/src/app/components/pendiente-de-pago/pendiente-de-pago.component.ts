@@ -351,7 +351,7 @@ export class PendienteDePagoComponent extends CommonListarComponent<Factura, Fac
   /**
    * 📝 Campos dinámicos del modal para la Etapa 4 (Tesorería)
    */
-  getCamposGestion(tieneTbActivo: boolean = false, tienePagoActivo: boolean = false) {
+  getCamposGestion(row: Factura, tieneTbActivo: boolean = false, tienePagoActivo: boolean = false) {
     return [
       {
         name: 'estadoAccion',
@@ -390,21 +390,25 @@ export class PendienteDePagoComponent extends CommonListarComponent<Factura, Fac
           : 'Documento Registro Contable TB * [Requerido]',
         type: 'file',
         accept: this.acceptFase4,
-        hint: `Formatos permitidos: ${this.nombresExtensionesFase4 || '.PDF'} | Tamaño máximo: ${this.maxMbFase4} MB`,
+        hint: `Tipificación: ${row.nit}-${row.numeroFactura}-TB-<identificador>.pdf | Formatos: ${this.nombresExtensionesFase4 || '.PDF'} | Máx: ${this.maxMbFase4} MB`,
         maxSizeMb: this.maxMbFase4,
         allowedExtensions: this.extensionesPermitidasFase4,
+        inlineFileValidation: true,
+        validateFile: (file: File) => this.validarTipificacionSoporte(file, row, 'TB'),
         visible: false
       },
       {
         name: 'comprobantePago',
         label: tienePagoActivo
-          ? 'Comprobante de Pago Bancario - Opcional (Ya existe activo)'
-          : 'Comprobante de Pago Bancario * [Requerido]',
+          ? 'Comprobante de Pago Bancario (CP) - Opcional (Ya existe activo)'
+          : 'Comprobante de Pago Bancario (CP) * [Requerido]',
         type: 'file',
         accept: this.acceptFase4,
-        hint: `Formatos permitidos: ${this.nombresExtensionesFase4 || '.PDF'} | Tamaño máximo: ${this.maxMbFase4} MB`,
+        hint: `Tipificación: ${row.nit}-${row.numeroFactura}-CP-<identificador>.pdf | Formatos: ${this.nombresExtensionesFase4 || '.PDF'} | Máx: ${this.maxMbFase4} MB`,
         maxSizeMb: this.maxMbFase4,
         allowedExtensions: this.extensionesPermitidasFase4,
+        inlineFileValidation: true,
+        validateFile: (file: File) => this.validarTipificacionSoporte(file, row, 'CP'),
         visible: false
       },
       {
@@ -471,7 +475,7 @@ export class PendienteDePagoComponent extends CommonListarComponent<Factura, Fac
       width: '600px',
       data: {
         titulo: `Tesorería y Registro de Pago - Factura No. ${row.numeroFactura}`,
-        campos: this.getCamposGestion(tieneTbActivo, tienePagoActivo),
+        campos: this.getCamposGestion(row, tieneTbActivo, tienePagoActivo),
         formData: { id: row.id, numeroCausacion: row.numeroCausacion || '' },
         service: {
           editar: (model: any) => {
@@ -526,6 +530,12 @@ export class PendienteDePagoComponent extends CommonListarComponent<Factura, Fac
                   );
                   return throwError(() => new Error('Tamaño máximo excedido'));
                 }
+
+                const valTb = this.validarTipificacionSoporte(archivoTb, row, 'TB');
+                if (!valTb.valid) {
+                  this.alertService.advertencia(valTb.message, 'Tipificación TB Inválida');
+                  return throwError(() => new Error(valTb.message));
+                }
               }
 
               // 🛡️ Validación en frontend previa al envío para Comprobante de Pago
@@ -547,6 +557,12 @@ export class PendienteDePagoComponent extends CommonListarComponent<Factura, Fac
                     'Tamaño Máximo Excedido'
                   );
                   return throwError(() => new Error('Tamaño máximo excedido'));
+                }
+
+                const valCp = this.validarTipificacionSoporte(archivoComprobante, row, 'CP');
+                if (!valCp.valid) {
+                  this.alertService.advertencia(valCp.message, 'Tipificación CP Inválida');
+                  return throwError(() => new Error(valCp.message));
                 }
               }
 
@@ -588,8 +604,74 @@ export class PendienteDePagoComponent extends CommonListarComponent<Factura, Fac
     });
   }
 
+  private validarTipificacionSoporte(
+    file: File,
+    row: Factura,
+    tipoEsperado: 'TB' | 'CP'
+  ): { valid: boolean; message: string } {
+    const nombre = file?.name || '';
+    const lastDot = nombre.lastIndexOf('.');
+    if (lastDot < 0) {
+      return { valid: false, message: 'El archivo debe tener extensión .pdf.' };
+    }
+
+    const ext = nombre.substring(lastDot + 1).toLowerCase().trim();
+    if (ext !== 'pdf') {
+      return { valid: false, message: 'Solo se admiten archivos con extensión .pdf.' };
+    }
+
+    const nombreSinExt = nombre.substring(0, lastDot).trim();
+    const partes = nombreSinExt.split('-');
+    if (partes.length < 4) {
+      return {
+        valid: false,
+        message: `Tipificación inválida. Debe seguir el formato ${row.nit}-${row.numeroFactura}-${tipoEsperado}-<identificador>.pdf (ej: ${row.nit}-${row.numeroFactura}-${tipoEsperado}-${tipoEsperado === 'TB' ? '222' : '123'}.pdf).`
+      };
+    }
+
+    const nitArchivo = partes[0].trim();
+    const tipoArchivo = partes[partes.length - 2].trim().toUpperCase();
+    const identificador = partes[partes.length - 1].trim();
+    const facturaArchivo = partes.slice(1, partes.length - 2).join('-').trim();
+
+    if (!nitArchivo || !facturaArchivo || !tipoArchivo || !identificador) {
+      return {
+        valid: false,
+        message: `Tipificación incompleta. Use ${row.nit}-${row.numeroFactura}-${tipoEsperado}-<identificador>.pdf.`
+      };
+    }
+
+    const nitFactura = String(row.nit || '').trim();
+    if (nitArchivo !== nitFactura) {
+      return {
+        valid: false,
+        message: `El NIT del archivo [${nitArchivo}] no coincide con el NIT de la factura [${nitFactura}].`
+      };
+    }
+
+    const numFactura = String(row.numeroFactura || '').trim();
+    if (facturaArchivo.toLowerCase() !== numFactura.toLowerCase()) {
+      return {
+        valid: false,
+        message: `El número de factura del archivo [${facturaArchivo}] no coincide con [${numFactura}].`
+      };
+    }
+
+    if (tipoArchivo !== tipoEsperado) {
+      return {
+        valid: false,
+        message: `El tipo del archivo es [${tipoArchivo}], pero este campo requiere [${tipoEsperado}] (${nitFactura}-${numFactura}-${tipoEsperado}-<identificador>.pdf).`
+      };
+    }
+
+    return {
+      valid: true,
+      message: `Tipificación válida (${tipoArchivo} | Identificador: ${identificador})`
+    };
+  }
+
   /**
-   * 🔎 Búsqueda global superior
+   * 🔍 Búsqueda global superior
    */
   buscar(texto: string): void {
     this.filtrosActivos.textoBusquedaGlobal = texto && texto.trim() !== '' ? texto.trim() : null;

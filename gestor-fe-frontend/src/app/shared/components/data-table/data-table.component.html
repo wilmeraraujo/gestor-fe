@@ -113,7 +113,9 @@
                   <span class="badge-dot"></span>
                   <mat-icon class="icono-badge-estado" *ngIf="row[col.field] === 'PROCESANDO'">sync</mat-icon>
                   <mat-icon class="icono-badge-estado"
-                    *ngIf="row[col.field] === 'CARGADO' || row[col.field] === 'CARGUE FINALIZADO' || row[col.field] === 'PROCESADO'">check</mat-icon>
+                    *ngIf="row[col.field] === 'CARGADO' || row[col.field] === 'CARGUE FINALIZADO' || row[col.field] === 'PROCESADO' || row[col.field] === 'EXITO' || row[col.field] === 'ÉXITO'">check</mat-icon>
+                  <mat-icon class="icono-badge-estado"
+                    *ngIf="row[col.field] === 'PARCIAL'">warning_amber</mat-icon>
                   <mat-icon class="icono-badge-estado"
                     *ngIf="row[col.field] === 'CON ERRORES' || row[col.field] === 'RECHAZADO' || row[col.field] === 'ERROR'">close</mat-icon>
                   <span>{{ row[col.field] }}</span>
@@ -157,7 +159,7 @@
             <div class="acciones-cell">
 
               <!-- 🔄 SPINNER EN PROCESAMIENTO -->
-              <mat-spinner *ngIf="row.estadoNombre === 'PROCESANDO' || (!row.jobExecutionId && !row.exiteError)"
+              <mat-spinner *ngIf="row.estadoNombre === 'PROCESANDO' || (!row.estadoNombre && !row.jobExecutionId && !row.exiteError)"
                 diameter="24" matTooltip="Procesando lote en segundo plano...">
               </mat-spinner>
 
@@ -186,6 +188,13 @@
                 mat-icon-button class="btn-action btn-action-error" (click)="onDescargarErrores(row)"
                 matTooltip="Descargar Reporte de Errores (Excel)">
                 <mat-icon>insert_drive_file</mat-icon>
+              </button>
+
+              <!-- 📊 DESCARGAR EXCEL RESUMEN CARGUE (EXITOSOS Y ERRORES) -->
+              <button *ngIf="mostrarDescargaResumenExcel && row.estadoNombre !== 'PROCESANDO'"
+                mat-icon-button class="btn-action btn-action-download" (click)="onDescargarResumenExcel(row)"
+                [matTooltip]="tooltipDescargaResumenExcel">
+                <mat-icon>table_view</mat-icon>
               </button>
 
               <!-- 📥 DESCARGAR REGISTRO -->

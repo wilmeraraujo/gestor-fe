@@ -38,4 +38,7 @@ public interface FacturaRepository extends JpaRepository<Factura, Long> {
     
     // Recupera las facturas de un cargue específico que no hayan sido borradas
     List<Factura> findByIdentificadorCargueAndDeletedAtIsNull(Long identificadorCargue);
+
+    // Busca facturas activas por NIT y número de factura (para cargue masivo TB/CP)
+    List<Factura> findByNitAndNumeroFacturaIgnoreCaseAndDeletedAtIsNull(String nit, String numeroFactura);
 }

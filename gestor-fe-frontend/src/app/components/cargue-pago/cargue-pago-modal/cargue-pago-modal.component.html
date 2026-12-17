@@ -1,0 +1,103 @@
+<div class="tbcp-modal-container">
+
+  <div class="tbcp-modal-header">
+    <div class="d-flex align-items-center gap-2">
+      <div class="header-icon">
+        <mat-icon>cloud_upload</mat-icon>
+      </div>
+      <div>
+        <h2 class="m-0 modal-title">Cargue Masivo de Soportes TB / CP</h2>
+        <small class="text-white-50">Transferencia Electrónica (TB) y Comprobante de Pago (CP)</small>
+      </div>
+    </div>
+
+    <button mat-icon-button (click)="cerrar()" [disabled]="subiendo" class="btn-close-white">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div mat-dialog-content class="tbcp-modal-body">
+
+    <div class="reglas-box mb-3">
+      <div class="d-flex align-items-start gap-2">
+        <mat-icon class="info-icon">info</mat-icon>
+        <div class="small">
+          <div class="fw-bold text-navy mb-1">Nomenclatura requerida de los PDF dentro del ZIP:</div>
+          <div>
+            <code>nit-numerofactura-tipo-identificador.pdf</code>
+          </div>
+          <div class="mt-1 text-muted">
+            Ejemplos: <code>814000337-FEMM290-TB-222.pdf</code> &nbsp;|&nbsp; <code>814000337-FEMM290-CP-123.pdf</code>
+          </div>
+          <ul class="mt-2 mb-0 ps-3 text-muted">
+            <li>El NIT y número de factura deben existir activos en base de datos (hasta Etapa 4, sin pagar ni anular).</li>
+            <li>Si la factura ya cuenta con TB o CP activo, solo se permitirá cargar el soporte faltante.</li>
+            <li>Solo se cargan los soportes válidos; los rechazados quedan detallados en el Excel resumen.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <input
+      #zipInput
+      type="file"
+      accept=".zip"
+      style="display: none;"
+      (change)="onFileChange($event)" />
+
+    <div
+      class="dropzone"
+      [class.dropzone-active]="arrastrando"
+      [class.dropzone-has-file]="archivoSeleccionado"
+      (click)="onSeleccionarClick()"
+      (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)"
+      (drop)="onDrop($event)">
+
+      <ng-container *ngIf="!archivoSeleccionado">
+        <mat-icon class="drop-icon">folder_zip</mat-icon>
+        <p class="drop-title m-0">Arrastra y suelta aquí el archivo .ZIP</p>
+        <span class="drop-subtitle">o haz clic para examinar desde tu equipo</span>
+      </ng-container>
+
+      <ng-container *ngIf="archivoSeleccionado">
+        <div class="file-preview">
+          <mat-icon class="file-icon">archive</mat-icon>
+          <div class="file-info text-start">
+            <div class="fw-bold text-dark">{{ archivoSeleccionado.name }}</div>
+            <small class="text-muted">{{ formatearTamano(archivoSeleccionado.size) }} &bull; Archivo ZIP listo para procesar</small>
+          </div>
+          <button
+            mat-icon-button
+            color="warn"
+            type="button"
+            (click)="quitarArchivo($event)"
+            [disabled]="subiendo"
+            matTooltip="Quitar archivo">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      </ng-container>
+
+    </div>
+
+  </div>
+
+  <div mat-dialog-actions class="tbcp-modal-footer">
+    <button mat-stroked-button type="button" (click)="cerrar()" [disabled]="subiendo">
+      Cancelar
+    </button>
+
+    <button
+      mat-raised-button
+      type="button"
+      class="btn-procesar"
+      [disabled]="!archivoSeleccionado || subiendo"
+      (click)="subir()">
+      <mat-spinner *ngIf="subiendo" diameter="18" class="me-2 d-inline-block"></mat-spinner>
+      <mat-icon *ngIf="!subiendo">rocket_launch</mat-icon>
+      <span>{{ subiendo ? 'Subiendo archivo...' : 'Iniciar Cargue' }}</span>
+    </button>
+  </div>
+
+</div>

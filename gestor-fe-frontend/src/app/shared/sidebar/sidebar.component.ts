@@ -80,6 +80,7 @@ export class SidebarComponent implements OnInit {
 
     const isAdminOGAdmin = this.loginService.isAdmin || this.loginService.isGAdmin;
     const canVerCargue = isAdminOGAdmin || this.loginService.isPrestador || this.loginService.isGCargue;
+    const canVerCargueTbCp = isAdminOGAdmin || this.loginService.isGCargue || this.loginService.isGFaseCuatro;
     const canVerGestion = isAdminOGAdmin ||
                           this.loginService.isPrestador ||
                           this.loginService.isGCargue ||
@@ -160,7 +161,7 @@ export class SidebarComponent implements OnInit {
       name: "Cargue soportes",
       icon: "cloud_upload",
       expanded: false,
-      visible: canVerCargue,
+      visible: canVerCargue || canVerCargueTbCp,
       children: [
         {
           name: "Prestador",
@@ -173,6 +174,12 @@ export class SidebarComponent implements OnInit {
           icon: "upload_file",
           route: "/dashboard/cargue",
           visible: canVerCargue
+        },
+        {
+          name: "TB/CP",
+          icon: "payments",
+          route: "/dashboard/cargue-tb-cp",
+          visible: canVerCargueTbCp
         }
       ]
     };

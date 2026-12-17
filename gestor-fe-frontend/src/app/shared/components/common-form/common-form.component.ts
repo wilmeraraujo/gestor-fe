@@ -21,6 +21,8 @@ export class CommonFormComponent implements OnInit {
 
   form!: FormGroup;
   archivosSubidos: { [key: string]: File } = {};
+  fileErrors: { [key: string]: string } = {};
+  fileValidMessages: { [key: string]: string } = {};
   dropdownAbierto: { [key: string]: boolean } = {};
   filtrosSelect: { [key: string]: string } = {};
   verPassword: { [key: string]: boolean } = {};
@@ -71,6 +73,9 @@ export class CommonFormComponent implements OnInit {
 
   // Capturar archivo cuando sea type === 'file' con validación dinámica
   onFileChange(event: any, fieldName: string): void {
+    delete this.fileErrors[fieldName];
+    delete this.fileValidMessages[fieldName];
+
     if (event.target.files && event.target.files.length > 0) {
       const file: File = event.target.files[0];
       const campo = this.campos.find(c => c.name === fieldName);
@@ -83,15 +88,8 @@ export class CommonFormComponent implements OnInit {
         if (campo.allowedExtensions && Array.isArray(campo.allowedExtensions) && campo.allowedExtensions.length > 0) {
           const permitidas = campo.allowedExtensions.map((e: string) => e.toLowerCase().replace('.', '').trim());
           if (!permitidas.includes(ext)) {
-            Swal.fire({
-              icon: 'warning',
-              title: 'Formato no permitido',
-              text: `El archivo "${file.name}" (.${ext.toUpperCase()}) no es válido. Formatos permitidos: .${permitidas.join(', .').toUpperCase()}`,
-              confirmButtonColor: '#1DA6BA'
-            });
-            event.target.value = '';
-            delete this.archivosSubidos[fieldName];
-            this.form.get(fieldName)?.setValue('');
+            const msg = `El archivo "${file.name}" (.${ext.toUpperCase()}) no es válido. Formatos permitidos: .${permitidas.join(', .').toUpperCase()}`;
+            this.rechazarArchivoSeleccionado(event, fieldName, msg, !!campo.inlineFileValidation, 'Formato no permitido');
             return;
           }
         }
@@ -102,22 +100,64 @@ export class CommonFormComponent implements OnInit {
           const maxBytes = maxMb * 1024 * 1024;
           if (file.size > maxBytes) {
             const pesoRealMb = (file.size / (1024 * 1024)).toFixed(2);
-            Swal.fire({
-              icon: 'warning',
-              title: 'Archivo demasiado grande',
-              text: `El archivo "${file.name}" pesa ${pesoRealMb} MB y supera el tamaño máximo permitido de ${maxMb} MB.`,
-              confirmButtonColor: '#1DA6BA'
-            });
-            event.target.value = '';
-            delete this.archivosSubidos[fieldName];
-            this.form.get(fieldName)?.setValue('');
+            const msg = `El archivo "${file.name}" pesa ${pesoRealMb} MB y supera el tamaño máximo permitido de ${maxMb} MB.`;
+            this.rechazarArchivoSeleccionado(event, fieldName, msg, !!campo.inlineFileValidation, 'Archivo demasiado grande');
             return;
+          }
+        }
+
+        // 🛡️ Validación personalizada (ej. tipificación nit-numerofactura-tipo-identificador.pdf)
+        if (typeof campo.validateFile === 'function') {
+          const resultado = campo.validateFile(file);
+          if (typeof resultado === 'string' && resultado.trim() !== '') {
+            this.rechazarArchivoSeleccionado(event, fieldName, resultado, true, 'Tipificación inválida');
+            return;
+          }
+          if (resultado && typeof resultado === 'object') {
+            if (!resultado.valid) {
+              this.rechazarArchivoSeleccionado(event, fieldName, resultado.message || 'Archivo inválido.', true, 'Tipificación inválida');
+              return;
+            }
+            if (resultado.message) {
+              this.fileValidMessages[fieldName] = resultado.message;
+            }
           }
         }
       }
 
       this.archivosSubidos[fieldName] = file;
-      this.form.get(fieldName)?.setValue(file.name);
+      const control = this.form.get(fieldName);
+      control?.setValue(file.name);
+      control?.setErrors(null);
+      control?.updateValueAndValidity();
+    }
+  }
+
+  private rechazarArchivoSeleccionado(
+    event: any,
+    fieldName: string,
+    mensaje: string,
+    inline: boolean,
+    tituloSwal: string
+  ): void {
+    event.target.value = '';
+    delete this.archivosSubidos[fieldName];
+    delete this.fileValidMessages[fieldName];
+
+    const control = this.form.get(fieldName);
+    control?.setValue('');
+    control?.markAsTouched();
+    control?.setErrors({ customFileError: mensaje });
+
+    if (inline) {
+      this.fileErrors[fieldName] = mensaje;
+    } else {
+      Swal.fire({
+        icon: 'warning',
+        title: tituloSwal,
+        text: mensaje,
+        confirmButtonColor: '#1DA6BA'
+      });
     }
   }
 

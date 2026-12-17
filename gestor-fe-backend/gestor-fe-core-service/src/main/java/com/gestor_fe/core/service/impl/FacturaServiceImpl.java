@@ -57,6 +57,7 @@ import com.gestor_fe.core.entity.Gestion;
 import com.gestor_fe.core.repository.AsignacionCentroCostoRepository;
 import com.gestor_fe.core.repository.FacturaRepository;
 import com.gestor_fe.core.service.FacturaService;
+import com.gestor_fe.core.util.SoportePagoFilenameValidator;
 
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -513,15 +514,25 @@ public class FacturaServiceImpl implements FacturaService {
 
         factura.addGestion(gestion);
 
-        // 🛡️ VALIDACIÓN DINÁMICA DE EXTENSIÓN Y TAMAÑO SEGÚN CONFIGURACIÓN FASE 4
+        // 🛡️ VALIDACIÓN DINÁMICA DE EXTENSIÓN, TAMAÑO Y TIPIFICACIÓN SEGÚN FASE 4
         String codigoExtensionTb = null;
         if (soporteTb != null && !soporteTb.isEmpty()) {
             codigoExtensionTb = validarArchivoSegunConfiguracionFase(soporteTb, 4L, "Documento Registro Contable TB");
+            SoportePagoFilenameValidator.validateForFacturaAndTipo(
+                    soporteTb.getOriginalFilename(),
+                    factura.getNit(),
+                    factura.getNumeroFactura(),
+                    "TB");
         }
 
         String codigoExtensionPago = null;
         if (comprobantePago != null && !comprobantePago.isEmpty()) {
             codigoExtensionPago = validarArchivoSegunConfiguracionFase(comprobantePago, 4L, "Comprobante de Pago Bancario");
+            SoportePagoFilenameValidator.validateForFacturaAndTipo(
+                    comprobantePago.getOriginalFilename(),
+                    factura.getNit(),
+                    factura.getNumeroFactura(),
+                    "CP");
         }
 
         String nitCarpeta = factura.getNit().replaceAll("[\\\\/:*?\"<>|]", "_").trim();

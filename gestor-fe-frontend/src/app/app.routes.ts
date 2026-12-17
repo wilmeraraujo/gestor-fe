@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { DashboardComponent } from './layouts/dashboard/dashboard.component';
 import { HomeComponent } from './components/home/home.component';
 import { CargueComponent } from './components/cargue/cargue.component';
+import { CarguePagoComponent } from './components/cargue-pago/cargue-pago.component';
 import { AdminComponent } from './components/admin/admin.component';
 import { EstadoComponent } from './components/admin/estado/estado.component';
 import { TipoComponent } from './components/admin/tipo/tipo.component';
@@ -141,6 +142,10 @@ export const routes: Routes = [
       {
         path: 'cargue',
         component: CargueComponent
+      },
+      {
+        path: 'cargue-tb-cp',
+        component: CarguePagoComponent
       },
       {
         path: 'gestion-inicial',

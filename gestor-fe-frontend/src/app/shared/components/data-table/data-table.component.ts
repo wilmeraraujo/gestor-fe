@@ -49,6 +49,8 @@ export class DataTableComponent implements OnInit, AfterViewInit, OnChanges, OnD
   @Input() mostrarAgregar = true;
   @Input() mostrarAcciones = true;
   @Input() mostrarDescargaErrores = false;
+  @Input() mostrarDescargaResumenExcel = false;
+  @Input() tooltipDescargaResumenExcel: string = 'Descargar Excel detalle del cargue';
   @Input() mostrarDescargar = false;
   @Input() mostrarDetalle = false;
   @Input() mostrarSeleccion = false;
@@ -91,6 +93,7 @@ export class DataTableComponent implements OnInit, AfterViewInit, OnChanges, OnD
   @Output() toggleEstado = new EventEmitter<any>();
   @Output() descargar = new EventEmitter<any>();
   @Output() descargarErrores = new EventEmitter<any>();
+  @Output() descargarResumenExcel = new EventEmitter<any>();
   @Output() verDetalle = new EventEmitter<any>();
   @Output() buscar = new EventEmitter<string>();
   @Output() paginar = new EventEmitter<PageEvent>();
@@ -381,7 +384,12 @@ export class DataTableComponent implements OnInit, AfterViewInit, OnChanges, OnD
       case 'CARGUE FINALIZADO':
       case 'IMPUESTOS VERIFICADOS':
       case 'PROCESADO':
+      case 'EXITO':
+      case 'ÉXITO':
         return 'badge-estado badge-verde';
+
+      case 'PARCIAL':
+        return 'badge-estado badge-amarillo';
 
       default:
         return 'badge-estado badge-default';
@@ -435,6 +443,10 @@ export class DataTableComponent implements OnInit, AfterViewInit, OnChanges, OnD
 
   onDescargarErrores(row: any): void {
     this.descargarErrores.emit(row);
+  }
+
+  onDescargarResumenExcel(row: any): void {
+    this.descargarResumenExcel.emit(row);
   }
 
   onVerDetalle(row: any): void {

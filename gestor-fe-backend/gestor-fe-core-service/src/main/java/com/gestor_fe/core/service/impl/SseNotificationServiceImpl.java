@@ -24,6 +24,7 @@ public class SseNotificationServiceImpl implements SseNotificationService {
 
     // Mantiene las conexiones activas por usuario (Timeout 30 minutos)
     private final Map<String, SseEmitter> emisores = new ConcurrentHashMap<>();
+    private final Map<String, SseEmitter> emisoresPago = new ConcurrentHashMap<>();
 
     private final ScheduledExecutorService heartbeatExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread t = new Thread(r, "sse-heartbeat-thread");
@@ -35,17 +36,8 @@ public class SseNotificationServiceImpl implements SseNotificationService {
     public void initHeartbeat() {
         // Enviar ping cada 15 segundos para mantener vivo el túnel HTTP en Gateway y Proxies
         heartbeatExecutor.scheduleAtFixedRate(() -> {
-            if (emisores.isEmpty()) {
-                return;
-            }
-            emisores.forEach((usuario, emitter) -> {
-                try {
-                    emitter.send(SseEmitter.event().comment("ping"));
-                } catch (Exception e) {
-                    LOGGER.debug("Cliente desconectado detectado durante heartbeat: {}", usuario);
-                    emisores.remove(usuario);
-                }
-            });
+            enviarHeartbeatMapa(emisores);
+            enviarHeartbeatMapa(emisoresPago);
         }, 15, 15, TimeUnit.SECONDS);
     }
 
@@ -120,5 +112,73 @@ public class SseNotificationServiceImpl implements SseNotificationService {
                 this.emisores.remove(usuario);
             }
         }
+    }
+
+    @Override
+    public SseEmitter crearConexionPago(String usuario) {
+        SseEmitter emitter = new SseEmitter(1800000L);
+
+        SseEmitter emisorPrevio = this.emisoresPago.put(usuario, emitter);
+        if (emisorPrevio != null) {
+            try {
+                emisorPrevio.complete();
+            } catch (Exception ignored) {}
+        }
+
+        emitter.onCompletion(() -> this.emisoresPago.remove(usuario));
+        emitter.onTimeout(() -> {
+            emitter.complete();
+            this.emisoresPago.remove(usuario);
+        });
+        emitter.onError((e) -> this.emisoresPago.remove(usuario));
+
+        try {
+            emitter.send(SseEmitter.event()
+                    .name("INIT")
+                    .data("CONECTADO")
+                    .comment("Conexión SSE TB/CP establecida"));
+        } catch (IOException e) {
+            emitter.completeWithError(e);
+            this.emisoresPago.remove(usuario);
+        }
+
+        return emitter;
+    }
+
+    @Override
+    public void notificarFinCarguePago(String usuario, Long carguePagoId, String estado, int soportesCargados, int cantidadErrores) {
+        SseEmitter emitter = this.emisoresPago.get(usuario);
+
+        if (emitter != null) {
+            try {
+                Map<String, Object> payload = Map.of(
+                        "carguePagoId", carguePagoId,
+                        "estado", estado != null ? estado : "ERROR",
+                        "soportesCargados", soportesCargados,
+                        "cantidadErrores", cantidadErrores,
+                        "timestamp", System.currentTimeMillis()
+                );
+
+                emitter.send(SseEmitter.event()
+                        .name("FIN_CARGUE_TB_CP")
+                        .data(payload));
+            } catch (IOException e) {
+                LOGGER.error("❌ Error enviando evento SSE TB/CP a [{}]: {}", usuario, e.getMessage());
+                this.emisoresPago.remove(usuario);
+            }
+        }
+    }
+
+    private void enviarHeartbeatMapa(Map<String, SseEmitter> mapa) {
+        if (mapa.isEmpty()) {
+            return;
+        }
+        mapa.forEach((usuario, emitter) -> {
+            try {
+                emitter.send(SseEmitter.event().comment("ping"));
+            } catch (Exception e) {
+                mapa.remove(usuario);
+            }
+        });
     }
 }

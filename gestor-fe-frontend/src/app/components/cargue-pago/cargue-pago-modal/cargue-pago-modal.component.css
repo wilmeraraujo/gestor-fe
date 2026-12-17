@@ -1,0 +1,139 @@
+.tbcp-modal-container {
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.tbcp-modal-header {
+  background: linear-gradient(135deg, #243447 0%, #1DA6BA 100%);
+  color: #ffffff;
+  padding: 16px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-title {
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+
+.btn-close-white {
+  color: #ffffff !important;
+}
+
+.tbcp-modal-body {
+  padding: 20px 22px !important;
+  background: #f8fafc;
+}
+
+.reglas-box {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid #1DA6BA;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.info-icon {
+  color: #1DA6BA;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.text-navy {
+  color: #243447;
+}
+
+.dropzone {
+  border: 2px dashed #94a3b8;
+  border-radius: 16px;
+  background: #ffffff;
+  padding: 32px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.dropzone:hover,
+.dropzone-active {
+  border-color: #1DA6BA;
+  background: #f0fdfa;
+  box-shadow: 0 0 0 4px rgba(29, 166, 186, 0.12);
+}
+
+.dropzone-has-file {
+  border-style: solid;
+  border-color: #10b981;
+  background: #f0fdf4;
+  padding: 18px 20px;
+}
+
+.drop-icon {
+  font-size: 46px !important;
+  width: 46px !important;
+  height: 46px !important;
+  color: #1DA6BA;
+  margin-bottom: 8px;
+}
+
+.drop-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.drop-subtitle {
+  font-size: 0.84rem;
+  color: #64748b;
+}
+
+.file-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.file-icon {
+  font-size: 36px !important;
+  width: 36px !important;
+  height: 36px !important;
+  color: #059669;
+  flex-shrink: 0;
+}
+
+.file-info {
+  flex-grow: 1;
+  word-break: break-all;
+}
+
+.tbcp-modal-footer {
+  background: #ffffff;
+  border-top: 1px solid #e2e8f0;
+  padding: 14px 22px !important;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.btn-procesar {
+  background: linear-gradient(135deg, #243447 0%, #1DA6BA 100%) !important;
+  color: #ffffff !important;
+  border-radius: 10px !important;
+  padding: 0 20px !important;
+  font-weight: 600 !important;
+}
+
+.btn-procesar:disabled {
+  background: #cbd5e1 !important;
+  color: #94a3b8 !important;
+}
